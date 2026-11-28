@@ -272,6 +272,36 @@ export type Database = {
         }
         Relationships: []
       }
+      library_lenses: {
+        Row: {
+          lens: string
+          line: string
+          ref_keys: Json
+          status: string
+          sure_label: string
+          topic_number: number
+          version: string | null
+        }
+        Insert: {
+          lens: string
+          line: string
+          ref_keys?: Json
+          status?: string
+          sure_label: string
+          topic_number: number
+          version?: string | null
+        }
+        Update: {
+          lens?: string
+          line?: string
+          ref_keys?: Json
+          status?: string
+          sure_label?: string
+          topic_number?: number
+          version?: string | null
+        }
+        Relationships: []
+      }
       library_pages: {
         Row: {
           home_line: string
