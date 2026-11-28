@@ -1,4 +1,6 @@
-// Server-only: the topic sorter's outside call and its public library read.
+// Server-only: the outside call used by the topic sorter and the short note, and the public library read.
+// An AI picks which ideas relate to a question, and may write one short note, up to 45 words,
+// from this library's own sources. It does not answer questions, give advice, or write anything else.
 // The typed text is never written to a log, and provider errors are reduced to a status.
 
 import { createClient } from "@supabase/supabase-js";
@@ -32,14 +34,15 @@ export function createPublicReadClient() {
 }
 
 /**
- * Ask the model to pick topic numbers. Returns the raw reply text only;
- * the caller validates it and never shows it.
+ * Ask the model. Returns the raw reply text only; the caller validates it.
+ * Sorter replies are reduced to numbers and keys. A short note is shown only after it passes every check.
  */
 export async function askTopicModel(
   key: string,
   model: string,
   instruction: string,
   request: string,
+  options: { maxTokens?: number; timeoutMs?: number; noThinking?: boolean } = {},
 ): Promise<string> {
   const res = await fetch(ANTHROPIC_MESSAGES_URL, {
     method: "POST",
@@ -48,9 +51,12 @@ export async function askTopicModel(
       "x-api-key": key,
       "anthropic-version": ANTHROPIC_VERSION,
     },
+    ...(options.timeoutMs ? { signal: AbortSignal.timeout(options.timeoutMs) } : {}),
     body: JSON.stringify({
       model,
-      max_tokens: MAX_REPLY_TOKENS,
+      max_tokens: options.maxTokens ?? MAX_REPLY_TOKENS,
+      // A small budget would be used up by thinking before any text is written.
+      ...(options.noThinking ? { thinking: { type: "disabled" } } : {}),
       system: instruction,
       messages: [{ role: "user", content: request }],
     }),

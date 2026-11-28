@@ -78,6 +78,19 @@ export const IDEAS_LEAD_CLOSE = "Try a few of these. They sit close to what you 
 export const IDEAS_LEAD_LOOSE = "Nothing here matches exactly, so here are a few pictures that sit nearby.";
 export const IDEAS_ECHO_LABEL = "What you set down";
 export const IDEAS_ECHO_END = "...";
+export const LENS_LABELS = {
+  brain: "Brain science",
+  mind: "Psychology",
+  growth: "Learning and development",
+  together: "Relationships and groups",
+  thought: "Philosophy and ideas",
+  faith: "Scripture and theology",
+} as const;
+export const thinNote = (fieldName: string) => `${fieldName}: this picture rests mostly on other fields. The sources on each topic page show what it draws on.`;
+export const NOTE_AI_CAPTION = "Written by an AI from this library's sources.";
+export const NOTE_SOURCES_BUTTON = "See what it drew from";
+export const AI_ROLE_TEXT = "An AI picks which ideas relate to a question, and may write one short note, up to 45 words, from this library's own sources. It does not answer questions, give advice, or write anything else.";
+export const AI_NOTE_PRIVACY = "The same question text is used once more to write that short note. It is not kept by this library beyond the question itself.";
 export const LANDING_LABEL = "Where does this land?";
 export const LANDING_CHOICES = [
   { id: "fits", label: "This fits", reply: "Good. A picture that fits is worth keeping. One small thing is enough for now." },

@@ -5,8 +5,9 @@ import { CrisisPanel } from "@/components/app/CrisisHelp";
 import { cn } from "@/lib/utils";
 import { QuestionBox } from "@/components/app/QuestionBox";
 import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { getIdeasLibrary } from "@/lib/match-topics.functions";
-import { APP_DESCRIPTION, APP_NAME, ASK_ANOTHER_QUESTION, CLOSEST_SAYING_LABEL, IDEAS_ECHO_LABEL, IDEAS_LEAD_CLOSE, IDEAS_LEAD_LOOSE, MESSAGE_GUIDE, NEED_MORE_TEXT, NEED_MORE_TITLE, QUESTION_CRISIS_TEXT, QUESTION_IDEAS_HEADING, QUESTION_KNOW_MORE, QUESTION_SIT_LABEL, QUESTION_START_OVER } from "@/lib/brand";
+import { APP_DESCRIPTION, APP_NAME, ASK_ANOTHER_QUESTION, CLOSEST_SAYING_LABEL, IDEAS_ECHO_LABEL, IDEAS_LEAD_CLOSE, IDEAS_LEAD_LOOSE, LENS_LABELS, MESSAGE_GUIDE, NOTE_AI_CAPTION, NOTE_SOURCES_BUTTON, NEED_MORE_TEXT, NEED_MORE_TITLE, QUESTION_CRISIS_TEXT, QUESTION_IDEAS_HEADING, QUESTION_KNOW_MORE, QUESTION_SIT_LABEL, QUESTION_START_OVER } from "@/lib/brand";
 import { clearIdeas, clearIdeasFresh, ideasEcho, isIdeasFresh, readIdeas, type IdeasResult } from "@/lib/ideas-session";
 
 export const Route = createFileRoute("/ideas")({
@@ -59,6 +60,7 @@ function IdeasPage() {
   const typed = useCallback(() => { clearIdeasFresh(sessionStorage); setPhase("done"); }, []);
   useEffect(() => { show(readIdeas(sessionStorage)); }, [show]);
   const lead = result?.fit === "close" ? IDEAS_LEAD_CLOSE : IDEAS_LEAD_LOOSE;
+  const note = result && !result.crisis ? result.note ?? null : null;
   const ideas = (result?.matches ?? []).flatMap((n) => {
     const topic = topics.find((t) => t.topic_number === n);
     return topic ? [topic] : [];
@@ -76,6 +78,28 @@ function IdeasPage() {
         ? <TypedLine key={run} text={lead} onDone={typed} />
         : <p className="text-lg leading-relaxed text-muted-foreground">{lead}</p>)}
       <div data-testid="idea-cards" className={cn("space-y-3", phase === "typing" && "pointer-events-none opacity-0", phase === "done" && "cards-fade-in")}>
+        {note && <section data-testid="field-note" className="space-y-3 rounded-xl border bg-card p-5 text-card-foreground">
+          <h2 className="text-sm uppercase tracking-wide text-muted-foreground">{LENS_LABELS[note.lens]}</h2>
+          <p className="text-lg leading-relaxed">{note.text}</p>
+          {note.ai ? <>
+            <p className="text-sm text-muted-foreground">{NOTE_AI_CAPTION}</p>
+            <Collapsible key={run}>
+              <CollapsibleTrigger className="inline-flex min-h-11 items-center text-sm text-muted-foreground underline underline-offset-4">{NOTE_SOURCES_BUTTON}</CollapsibleTrigger>
+              <CollapsibleContent>
+                <ul className="space-y-4 pt-2">
+                  {note.from.map((source) => {
+                    const topic = topics.find((t) => t.topic_number === source.topic_number);
+                    return <li key={`${source.topic_number}-${source.line}`} className="space-y-1">
+                      <p className="leading-relaxed">{source.line}</p>
+                      <p className="text-sm text-muted-foreground">{source.sure_label}</p>
+                      {topic && <Link to="/topic/$slug" params={{ slug: topic.slug }} search={{ from: "ideas" }} className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">{topic.title}</Link>}
+                    </li>;
+                  })}
+                </ul>
+              </CollapsibleContent>
+            </Collapsible>
+          </> : note.from[0] && <p className="text-sm text-muted-foreground">{note.from[0].sure_label}</p>}
+        </section>}
         {ideas.map((t) => <section key={t.slug} className="space-y-3 rounded-xl border bg-card p-5 text-card-foreground">
           <h2 className="text-xl font-semibold">{t.title}</h2>
           <p className="text-lg leading-relaxed">{t.sentence}</p>

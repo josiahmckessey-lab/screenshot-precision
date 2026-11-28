@@ -1,10 +1,11 @@
 import { sanitizeMatches, sanitizeSayings, type MatchFit } from "@/lib/match-topics";
 import { IDEAS_ECHO_END } from "@/lib/brand";
+import { sanitizeNote, type IdeasNote } from "@/lib/acknowledge";
 
 export const IDEAS_SESSION_KEY = "daybreak-ideas-v1";
 // Set when a result is first saved, cleared once its lead in line has played.
 export const IDEAS_FRESH_KEY = "daybreak-ideas-fresh-v1";
-export type IdeasResult = { text: string; matches: number[]; crisis: boolean; sayings?: Record<number, number>; fit?: MatchFit };
+export type IdeasResult = { text: string; matches: number[]; crisis: boolean; sayings?: Record<number, number>; fit?: MatchFit; note?: IdeasNote | null };
 
 export function ideasEcho(result: IdeasResult | null): string | null {
   if (!result) return null;
@@ -25,6 +26,8 @@ export function readIdeas(storage: Storage): IdeasResult | null {
     return { text: value["text"], matches, crisis: value["crisis"] === true,
       ...(value["sayings"] !== undefined ? { sayings: sanitizeSayings(value["sayings"], matches) } : {}),
       ...(value["fit"] !== undefined ? { fit: value["fit"] === "close" ? "close" as const : "loose" as const } : {}),
+      // Results stored before notes existed simply have none.
+      ...(value["note"] !== undefined ? { note: value["crisis"] === true ? null : sanitizeNote(value["note"]) } : {}),
     };
   } catch {
     return null;

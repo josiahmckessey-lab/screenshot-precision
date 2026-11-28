@@ -4,7 +4,7 @@ import { QueryClient } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { routeTree } from "@/routeTree.gen";
 import { IDEAS_FRESH_KEY, markIdeasFresh, saveIdeas } from "@/lib/ideas-session";
-import { IDEAS_LEAD_CLOSE, IDEAS_LEAD_LOOSE } from "@/lib/brand";
+import { IDEAS_LEAD_CLOSE, IDEAS_LEAD_LOOSE, NOTE_AI_CAPTION, NOTE_SOURCES_BUTTON, thinNote } from "@/lib/brand";
 import { readStoredSayings } from "@/lib/match-topics";
 
 const entry = { position: 3, saying: "A stored saying", what: "Stored explanation", try: "Stored practice", sure_label: "Strong", sure_note: "Stored note" };
@@ -100,5 +100,57 @@ describe("Results lead in line", () => {
     expect(screen.getByText(IDEAS_LEAD_CLOSE)).not.toHaveClass("sr-only");
     expect(screen.getByTestId("idea-cards")).toHaveClass("cards-fade-in");
     expect(sessionStorage.getItem(IDEAS_FRESH_KEY)).toBeNull();
+  });
+});
+
+describe("Field note card", () => {
+  const source = { topic_number: 5, line: "A stored field line (Hebb).", sure_label: "Established" };
+  const base = { text: "a habit", matches: [5], sayings: {}, fit: "close" as const, crisis: false };
+
+  it("still renders an older stored result that has no note", async () => {
+    saveIdeas(sessionStorage, base);
+    await open();
+    await screen.findByRole("heading", { name: "A topic" });
+    expect(screen.queryByTestId("field-note")).toBeNull();
+  });
+
+  it("labels an AI note, sits between the lead in line and the topics, and lists the lines it drew from", async () => {
+    saveIdeas(sessionStorage, { ...base, note: { text: "A short note.", ai: true, lens: "brain", from: [source] } });
+    await open();
+    const card = await screen.findByTestId("field-note");
+    expect(card).toHaveTextContent("Brain science");
+    expect(card).toHaveTextContent("A short note.");
+    expect(card).toHaveTextContent(NOTE_AI_CAPTION);
+    expect(screen.getByText(IDEAS_LEAD_CLOSE).compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(card.compareDocumentPosition(screen.getByRole("heading", { name: "A topic" })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByTestId("idea-cards")).toContainElement(card);
+    expect(screen.queryByText(source.line)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: NOTE_SOURCES_BUTTON }));
+    expect(await screen.findByText(source.line)).toBeInTheDocument();
+    expect(card).toHaveTextContent("Established");
+    expect(screen.getByRole("link", { name: "A topic" })).toHaveAttribute("href", "/topic/topic-05?from=ideas");
+  });
+
+  it("shows a fallback line with its confidence label and no caption or disclosure", async () => {
+    saveIdeas(sessionStorage, { ...base, note: { text: source.line, ai: false, lens: "growth", from: [source] } });
+    await open();
+    const card = await screen.findByTestId("field-note");
+    expect(card).toHaveTextContent("Learning and development");
+    expect(card).toHaveTextContent(source.line);
+    expect(card).toHaveTextContent("Established");
+    expect(screen.queryByText(NOTE_AI_CAPTION)).toBeNull();
+    expect(screen.queryByRole("button", { name: NOTE_SOURCES_BUTTON })).toBeNull();
+  });
+
+  it("shows the thin note alone, and no note beside crisis help", async () => {
+    saveIdeas(sessionStorage, { ...base, note: { text: thinNote("Psychology"), ai: false, lens: "mind", from: [] } });
+    await open();
+    expect(await screen.findByTestId("field-note")).toHaveTextContent("Psychology: this picture rests mostly on other fields.");
+    expect(screen.queryByText(NOTE_AI_CAPTION)).toBeNull();
+    cleanup();
+    saveIdeas(sessionStorage, { ...base, crisis: true, note: { text: "A short note.", ai: true, lens: "brain", from: [source] } });
+    await open();
+    await screen.findByRole("heading", { name: "A topic" });
+    expect(screen.queryByTestId("field-note")).toBeNull();
   });
 });

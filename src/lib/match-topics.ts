@@ -1,13 +1,15 @@
-// Browser-safe helpers for the topic sorter. Only numbers ever leave these functions:
-// text produced by the model is never returned, stored or shown.
+// Browser-safe helpers for the topic sorter. Only numbers and field keys ever leave these functions:
+// sorter text is never returned, stored or shown. The one short note an AI may write is
+// handled and checked in acknowledge.ts.
 
+import { sanitizeLenses, type LensKey } from "@/lib/acknowledge";
 import { bestTopics } from "@/lib/question-match";
 
 export const FALLBACK_TOPICS = [1, 4, 8] as const;
 export const DEFAULT_MATCH_DAILY_CAP = 1500;
 
 export type MatchFit = "close" | "loose";
-export type ParsedMatch = { matches: number[]; sayings: Record<number, number>; fit: MatchFit; crisis: boolean };
+export type ParsedMatch = { matches: number[]; sayings: Record<number, number>; fit: MatchFit; crisis: boolean; lenses: LensKey[] };
 
 export function sanitizeSayings(raw: unknown, matches: number[]): Record<number, number> {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
@@ -78,7 +80,7 @@ export function parseMatchReply(
     if (matches.length === 3) break;
   }
   if (matches.length === 0 && (!Array.isArray(raw) || raw.length > 0)) return null;
-  return { matches, sayings, fit: obj["fit"] === "close" ? "close" : "loose", crisis: obj["crisis"] === true };
+  return { matches, sayings, fit: obj["fit"] === "close" ? "close" : "loose", crisis: obj["crisis"] === true, lenses: sanitizeLenses(obj["lenses"]) };
 }
 
 /**

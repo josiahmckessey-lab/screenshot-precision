@@ -29,6 +29,28 @@ export const TOPIC_KEYWORDS: Record<number, string[]> = {
   20: ["broken", "words", "phrase", "label", "identity", "heal", "dark side", "journey"],
 };
 
+// Common words for each field of study, as word starts. Used only when the sorter names no field.
+export const LENS_KEYWORDS = {
+  brain: ["brain", "neuro", "amygdala", "dopamine", "nervous system", "hormone", "cortex", "adrenaline", "the body", "biolog"],
+  mind: ["psycholog", "emotion", "feeling", "thinking", "thought pattern", "behavior", "behaviour", "anxiety", "anxious", "mindset"],
+  growth: ["learn", "habit", "develop", "attachment", "childhood", "grow", "practice", "upbringing"],
+  together: ["relationship", "communit", "group", "culture", "family", "friend", "marriage", "society", "belong"],
+  thought: ["philosoph", "meaning", "language", "history of ideas", "purpose", "ethic", "moral", "existential"],
+  faith: ["god\\b", "bible", "biblical", "scripture", "faith", "pray", "sins?\\b", "grace", "jesus", "christ", "theolog", "church", "gospel"],
+} as const;
+
+/** Up to two field keys by keyword count, most hits first; empty when nothing matches. */
+export function lensesFromText(text: string): (keyof typeof LENS_KEYWORDS)[] {
+  const t = norm(text);
+  const keys = Object.keys(LENS_KEYWORDS) as (keyof typeof LENS_KEYWORDS)[];
+  return keys
+    .map((key, order) => ({ key, order, count: LENS_KEYWORDS[key].filter((word) => new RegExp(`\\b${word}`).test(t)).length }))
+    .filter((entry) => entry.count > 0)
+    .sort((a, b) => b.count - a.count || a.order - b.order)
+    .slice(0, 2)
+    .map((entry) => entry.key);
+}
+
 const norm = (s: string) => s.toLowerCase().replace(/[\u2018\u2019]/g, "'");
 
 export function hasCrisisPhrase(text: string): boolean {

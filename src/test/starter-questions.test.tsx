@@ -184,7 +184,7 @@ describe("Starter question behavior", () => {
     render(<QuestionBox />);
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "A habit" } });
     fireEvent.click(screen.getByRole("button", { name: /^Send$/ }));
-    await waitFor(() => expect(actions.save).toHaveBeenCalledWith(sessionStorage, { text: "A habit", matches: [5], sayings: { 5: 3 }, fit: "close", crisis: false }));
+    await waitFor(() => expect(actions.save).toHaveBeenCalledWith(sessionStorage, { text: "A habit", matches: [5], sayings: { 5: 3 }, fit: "close", crisis: false, note: null }));
   });
 
   it("keeps fallback results loose without saying numbers", async () => {
@@ -193,6 +193,23 @@ describe("Starter question behavior", () => {
     render(<QuestionBox />);
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "I feel flooded" } });
     fireEvent.click(screen.getByRole("button", { name: /^Send$/ }));
-    await waitFor(() => expect(actions.save).toHaveBeenCalledWith(sessionStorage, { text: "I feel flooded", matches: [4], sayings: {}, fit: "loose", crisis: false }));
+    await waitFor(() => expect(actions.save).toHaveBeenCalledWith(sessionStorage, { text: "I feel flooded", matches: [4], sayings: {}, fit: "loose", crisis: false, note: null }));
+  });
+
+  it("keeps a checked note with the saved results, and never beside crisis help", async () => {
+    const note = { text: "A short note.", ai: true, lens: "brain", from: [{ topic_number: 5, line: "A stored line.", sure_label: "Supported" }] };
+    actions.rpc.mockResolvedValue({ data: "saved", error: null });
+    actions.sorter.mockResolvedValue({ ok: true, matches: [5], sayings: {}, fit: "close", crisis: false, note: { ...note, extra: "dropped" } });
+    render(<QuestionBox />);
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "A habit" } });
+    fireEvent.click(screen.getByRole("button", { name: /^Send$/ }));
+    await waitFor(() => expect(actions.save).toHaveBeenCalledWith(sessionStorage, { text: "A habit", matches: [5], sayings: {}, fit: "close", crisis: false, note }));
+    cleanup();
+    actions.save.mockClear();
+    actions.sorter.mockResolvedValue({ ok: true, matches: [5], sayings: {}, fit: "close", crisis: true, note });
+    render(<QuestionBox />);
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "A habit" } });
+    fireEvent.click(screen.getByRole("button", { name: /^Send$/ }));
+    await waitFor(() => expect(actions.save).toHaveBeenCalledWith(sessionStorage, expect.objectContaining({ crisis: true, note: null })));
   });
 });

@@ -13,6 +13,7 @@ import { QUESTION_CRISIS_TEXT, QUESTION_ERROR, QUESTION_EXAMPLES_LINK, QUESTION_
 import { markIdeasFresh, saveIdeas, type IdeasResult } from "@/lib/ideas-session";
 import { match_topics } from "@/lib/match-topics.functions";
 import { canSend, hasCrisisPhrase, RATE_MS } from "@/lib/question-match";
+import { sanitizeNote } from "@/lib/acknowledge";
 import { pickTopicNumbers, sanitizeMatches, sanitizeSayings } from "@/lib/match-topics";
 
 export function QuestionBox({ topicSlug, onResults }: { topicSlug?: string; onResults?: (result: IdeasResult) => void }) {
@@ -71,6 +72,8 @@ export function QuestionBox({ topicSlug, onResults }: { topicSlug?: string; onRe
         text,
         matches: pickTopicNumbers(result, text, (data ?? []).map((t) => t.topic_number)),
         crisis: localCrisis || result?.crisis === true,
+        // No note beside crisis help; anything else is checked again before it is kept.
+        note: localCrisis || result?.crisis === true ? null : sanitizeNote(result?.note),
         sayings: result?.ok && sanitizeMatches(result.matches).length ? sanitizeSayings(result.sayings, result.matches) : {},
         fit: result?.ok && sanitizeMatches(result.matches).length && result.fit === "close" ? "close" : "loose",
       };

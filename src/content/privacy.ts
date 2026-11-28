@@ -1,9 +1,9 @@
-import { KEPT_PRIVACY, WALK_PRIVACY } from "@/lib/brand";
+import { AI_NOTE_PRIVACY, AI_ROLE_TEXT, KEPT_PRIVACY, WALK_PRIVACY } from "@/lib/brand";
 
 export const PRIVACY_SECTIONS = [
   {
     lead: "In short.",
-    body: `An automated sorter reads the typed text only to pick which pages fit. The text is then saved for a person to read later, not right away. No names or accounts. ${KEPT_PRIVACY} ${WALK_PRIVACY}`,
+    body: `${AI_ROLE_TEXT} ${AI_NOTE_PRIVACY} The text is then saved for a person to read later, not right away. No names or accounts. ${KEPT_PRIVACY} ${WALK_PRIVACY}`,
   },
   {
     lead: "What is saved.",
@@ -23,7 +23,7 @@ export const PRIVACY_SECTIONS = [
   },
   {
     lead: "Where typed text goes.",
-    body: "A typed question is read by an automated sorter, run by Anthropic, only to pick which topics fit. Only the typed question is sent, and nothing else goes with it. Saved questions and messages are stored and hosted by Lovable, which may keep ordinary server records. A message to a guide is delivered by email through Resend and arrives in a Proton inbox, where one person reads it. Each of these services has its own privacy policy covering how it handles what it receives.",
+    body: `${AI_ROLE_TEXT} The AI is run by Anthropic. Only the typed question is sent, and nothing else about the person goes with it. ${AI_NOTE_PRIVACY} Saved questions and messages are stored and hosted by Lovable, which may keep ordinary server records. A message to a guide is delivered by email through Resend and arrives in a Proton inbox, where one person reads it. Each of these services has its own privacy policy covering how it handles what it receives.`,
   },
   {
     lead: "How long.",
