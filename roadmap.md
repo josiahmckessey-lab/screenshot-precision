@@ -76,3 +76,4 @@
 - [x] Home and response pass: home heading is the app name with no lamp, 96px question box, results lamp and typed lead in line with session fresh flag; checked on a phone sized view.
 - [x] New home and three doors: home shows lamp, heading, invitation, check back and three door cards (/ask, /examples, /why); ask page has sentence starters and a worded send button; explore page has the new heading and three closing rows.
 - [x] Why page finished: four supplied paragraphs and two buttons to /ask and /examples; About wording now points to the Ask page.
+- [x] Guided scene pilot for topic 9: step by step flow, field chips with shared sources, AI ordered next pages with stored fallback, visit only trail, privacy sentence; checked on a phone sized view with a live pick.

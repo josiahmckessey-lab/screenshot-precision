@@ -192,3 +192,39 @@ export const WALK_AGAIN = "Walk it again";
 export const WALK_LOAD_ERROR = "The path could not be opened. Please try again later.";
 export const WALK_RETRY = "Try again";
 export const WALK_PRIVACY = "If the walk is started, the number of the last picture stays on this device only. It is never sent anywhere.";
+
+export const SCENE_GUIDED_LINK = "Take the guided way";
+export const SCENE_FULL_LINK = "Read the whole page";
+export const SCENE_CONTINUE = "Continue";
+export const SCENE_VIEWS_QUESTION = "What would you say is going on?";
+export const SCENE_VIEWS_HINT = "Take any that fit, or none.";
+export const SCENE_VIEWS_OTHER = "Another explanation";
+export const SCENE_ANGLE_LEAD = "Here is one more angle to set beside it:";
+export const SCENE_ANGLE_ASK = "Does it add anything to yours?";
+// The reader's own answers and questions, supplied word for word.
+export const SCENE_LANDED = [
+  { id: "adds", label: "It adds to mine", reply: "Good. Two angles are better than one. Keep what is useful." },
+  { id: "differs", label: "It differs from mine", reply: "That is useful to know. Two views can sit side by side without either having to give way." },
+  { id: "no", label: "Not for me", reply: "Fair enough. Ideas are tools, and not every tool fits every hand." },
+] as const;
+export const SCENE_CLOSER = "Want to look closer?";
+export const SCENE_DOORS = [
+  { id: "why", label: "Why does it work like this?" },
+  { id: "know", label: "How do we know?" },
+  { id: "try", label: "What could be tried?" },
+] as const;
+export const SCENE_FURTHER = "Go further";
+export const SCENE_SOURCES = "The sources";
+export const SCENE_KNOW_LINE = "This picture draws on a few fields. Pick one to see what it rests on.";
+export const SCENE_SURE: Record<string, string> = {
+  Established: "Established. Strong, repeated research.",
+  Supported: "Supported. Real research with limits.",
+  Contested: "Contested. Serious researchers disagree.",
+  "Model synthesis": "Model synthesis. A connection drawn by this library's model.",
+};
+export const SCENE_BEHIND = "This research also sits behind";
+export const sceneBehindLabel = (title: string, shared: string[]) => `${title} (${shared.join(", ")})`;
+export const SCENE_ALL_SOURCES = "All the sources";
+export const SCENE_NEXT = "Where this could lead next";
+export const SCENE_NEXT_CAPTION = "Picked by an AI from this library's own pages. It writes nothing here.";
+export const SCENE_PRIVACY = "While a picture is read step by step, a short note of which choices were tapped stays on this device for the visit only. When next pages are picked, those tapped choices, and no typed words, are sent to the same AI that sorts questions.";

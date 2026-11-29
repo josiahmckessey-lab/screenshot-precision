@@ -6,6 +6,8 @@ export function validateTopicSearch(search: Record<string, unknown>) {
     read, chooser: flag("chooser"), fits: flag("fits"), all: flag("all"),
     words: flag("words"), scripture: flag("scripture"), verses: flag("verses"),
     ...(typeof search["from"] === "string" ? { from: search["from"] } : {}),
+    // Only "full" is kept: it asks for the classic page on a topic that has a guided scene.
+    ...(search["view"] === "full" ? { view: "full" as const } : {}),
   };
 }
 

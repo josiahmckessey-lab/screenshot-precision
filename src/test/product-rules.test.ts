@@ -42,11 +42,11 @@ describe("Product rules", () => {
     expect(offenders.map((f) => relative(root, f))).toEqual([]);
   });
 
-  it("keeps server functions to the topic sorter and guide submission modules", () => {
+  it("keeps server functions to the topic sorter, next pages and guide submission modules", () => {
     const users = appFiles
       .filter((f) => readFileSync(f, "utf8").includes("createServerFn"))
       .map((f) => relative(root, f));
-    expect(users.sort()).toEqual([join("src", "lib", "guide-message.functions.ts"), join("src", "lib", "match-topics.functions.ts")].sort());
+    expect(users.sort()).toEqual([join("src", "lib", "guide-message.functions.ts"), join("src", "lib", "match-topics.functions.ts"), join("src", "lib", "next-doors.functions.ts")].sort());
   });
 
   it("never speaks in first person in shown copy", async () => {

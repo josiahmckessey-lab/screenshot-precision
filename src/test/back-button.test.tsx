@@ -36,6 +36,6 @@ describe("Shared Back navigation", () => {
     const router = await open(["/topic/topic-09/more/2"]);
     fireEvent.click(screen.getByRole("link", { name: "Back" }));
     await waitFor(() => expect(router.state.location.pathname).toBe("/topic/topic-09"));
-    expect(router.state.location.search).toEqual({ read: 1, chooser: true });
+    expect(router.state.location.search).toEqual({ read: 1, chooser: true, view: "full" });
   });
 });

@@ -5,6 +5,8 @@ import { Card, Md } from "@/components/app/TopicCards";
 import { DeeperLayer } from "@/components/app/DeeperLayer";
 import { TopicLanding } from "@/components/app/TopicLanding";
 import { loadDeeper } from "@/lib/deeper";
+import { loadScene } from "@/lib/scene";
+import { SceneFlow } from "@/components/app/SceneFlow";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,7 +14,7 @@ import { readingLane, validateTopicSearch } from "@/lib/topic-screen";
 import { APP_DESCRIPTION,
   APP_NAME, DEPTH_TITLES, KEEP_READING_LABEL, ASK_DIFFERENT_LABEL, SCRIPTURE_LABEL,
   SCRIPTURE_MORE_LABEL, SCRIPTURE_WHY_LABEL,
-  TOPIC_PICTURE_LABEL, TOPIC_SENTENCE_LABEL, TRY_LABEL, LANDING_LABEL,
+  TOPIC_PICTURE_LABEL, TOPIC_SENTENCE_LABEL, TRY_LABEL, LANDING_LABEL, SCENE_GUIDED_LINK,
 } from "@/lib/brand";
 
 type ScriptureItem = { heading: string; verse: string; reference: string; explanation?: string };
@@ -37,8 +39,8 @@ async function loadTopic(slug: string) {
           : [];
       })
     : [];
-  const deeper = await loadDeeper(slug);
-  return { ...data, scripture, deeper };
+  const [deeper, scene] = await Promise.all([loadDeeper(slug), loadScene(Number(slug.replace("topic-", "")))]);
+  return { ...data, scripture, deeper, scene };
 }
 
 export const Route = createFileRoute("/topic/$slug")({
@@ -136,10 +138,12 @@ function TopicPage() {
   function update(patch: Partial<typeof search>) {
     void navigate({ search: (previous) => ({ ...previous, ...patch }), replace: true, resetScroll: false });
   }
+  if (t.scene && search.view !== "full") return <AppShell><SceneFlow key={t.slug} topic={t} scene={t.scene} /></AppShell>;
   return (
     <AppShell>
       <article className="space-y-6 py-4">
         <h1 className="text-4xl leading-tight sm:text-5xl">{t.title}</h1>
+        {t.scene && <Link to="/topic/$slug" params={{ slug: t.slug }} search={{}} className="inline-flex min-h-12 items-center text-muted-foreground underline underline-offset-4">{SCENE_GUIDED_LINK}</Link>}
         <Card label={TOPIC_PICTURE_LABEL}><Md text={t.picture} /></Card>
         <Card label={TOPIC_SENTENCE_LABEL}><p className="text-2xl leading-snug">{t.sentence}</p></Card>
         <section className="space-y-6">

@@ -15,6 +15,6 @@ export function BackButton() {
   const className = "min-h-12 justify-start px-0 text-base";
   if (canBack) return <Button variant="ghost" className={className} onClick={() => router.history.back()}>{content}</Button>;
   return <Button asChild variant="ghost" className={className}>
-    {slug ? <Link to="/topic/$slug" params={{ slug }} search={{ chooser: true, read: 1 }} replace>{content}</Link> : <Link to="/" replace>{content}</Link>}
+    {slug ? <Link to="/topic/$slug" params={{ slug }} search={{ chooser: true, read: 1, view: "full" }} replace>{content}</Link> : <Link to="/" replace>{content}</Link>}
   </Button>;
 }
