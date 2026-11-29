@@ -352,18 +352,21 @@ export type Database = {
       }
       library_scene: {
         Row: {
+          ask_question: string | null
           status: string
           topic_number: number
           version: string | null
           views: Json
         }
         Insert: {
+          ask_question?: string | null
           status?: string
           topic_number: number
           version?: string | null
           views?: Json
         }
         Update: {
+          ask_question?: string | null
           status?: string
           topic_number?: number
           version?: string | null
