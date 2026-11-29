@@ -57,3 +57,4 @@ use the editor.
 - Guided scene: a topic with an active `library_scene` row renders `SceneFlow` unless `view=full`; `scene.ts` loads its extra data only then and fails closed. `pick_next_doors` takes only topic numbers and fixed tapped tokens (`trail.ts`, session only), shares the sorter cap and returns numbers only.
 - Guided walk: `walk-load.ts` orders active walk rows joined to active pages; step and done are validated search params, answers stay in component state, and `walk.ts` keeps only the next step on the device. `TopicCards` is shared with topic pages to prevent drift.
 - Follow box and scene thread rules: `src/components/app/AGENTS.md`.
+- References page rules: `src/lib/AGENTS.md`.

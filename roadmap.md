@@ -80,3 +80,4 @@
 - [x] Why page finished: four supplied paragraphs and two buttons to /ask and /examples; About wording now points to the Ask page.
 - [x] Guided scene pilot for topic 9: step by step flow, field chips with shared sources, AI ordered next pages with stored fallback, visit only trail, privacy sentence; checked on a phone sized view with a live pick.
 - [x] Small changes: Home button in the header away from home and the opening screens, Next always shown on walk steps with a "Picture n" label, and walk links on the explore, ask and why pages.
+- [x] References page at /references with footer, About and topic links, all 407 sources shown with real titles, and "this library's model" wording.

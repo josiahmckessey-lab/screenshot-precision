@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { AppShell } from "@/components/app/AppShell";
-import { APP_DESCRIPTION, APP_NAME, INSTALL_LABEL, RESEARCH_LINK, MESSAGE_GUIDE, NEED_MORE_TITLE, WALK_TITLE } from "@/lib/brand";
+import { APP_DESCRIPTION, APP_NAME, INSTALL_LABEL, RESEARCH_LINK, MESSAGE_GUIDE, NEED_MORE_TITLE, WALK_TITLE, REFERENCES_HEADING, THEOLOGY_CARD_TEXT } from "@/lib/brand";
 import { InstallHint } from "@/components/app/InstallHint";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -43,6 +43,7 @@ function AboutPage() {
         <nav className="flex flex-wrap gap-x-6">
           <Link to="/install" className="inline-flex min-h-12 items-center underline underline-offset-4">{INSTALL_LABEL}</Link>
           <Link to="/about" hash="wellbeing" className="inline-flex min-h-12 items-center underline underline-offset-4">{RESEARCH_LINK}</Link>
+          <Link to="/references" className="inline-flex min-h-12 items-center underline underline-offset-4">{REFERENCES_HEADING}</Link>
         </nav>
         <InstallHint />
         <section className="space-y-5">
@@ -56,7 +57,7 @@ function AboutPage() {
         </section>
         <section className="space-y-3 rounded-2xl border bg-card p-5 text-card-foreground">
           <h2 className="text-2xl">For readers who want the theological grounding</h2>
-          <p className="text-lg leading-relaxed">The faith underneath the model, laid out in the open. Nothing on that page is required.</p>
+          <p className="text-lg leading-relaxed">{THEOLOGY_CARD_TEXT}</p>
           <Button asChild><Link to="/about/theology">Read the theological grounding</Link></Button>
         </section>
         <section id="topics" className="scroll-mt-4 space-y-5">

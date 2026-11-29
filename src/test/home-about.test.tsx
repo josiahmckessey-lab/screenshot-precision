@@ -51,7 +51,7 @@ describe("Home and About welcome paragraph", () => {
     expect(screen.queryByRole("link", { name: "Try a few of these" })).toBeNull();
     const footer = screen.getByRole("contentinfo");
     expect(footer.querySelectorAll("button")).toHaveLength(1);
-    expect(Array.from(footer.querySelectorAll("a")).map((a) => a.getAttribute("href"))).toEqual(["/about", "/privacy", "/guide"]);
+    expect(Array.from(footer.querySelectorAll("a")).map((a) => a.getAttribute("href"))).toEqual(["/about", "/privacy", "/references", "/guide"]);
   });
 
   it("shows the check back above the doors when a kept item is old enough", async () => {

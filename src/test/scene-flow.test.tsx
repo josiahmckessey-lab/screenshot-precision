@@ -6,9 +6,9 @@ const mocks = vi.hoisted(() => ({ pick: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: () => mocks.pick }));
 vi.mock("@/lib/next-doors.functions", () => ({ pick_next_doors: vi.fn() }));
 vi.mock("@tanstack/react-router", () => ({
-  Link: ({ to, params, search, children, ...props }: { to: string; params?: { slug: string }; search?: Record<string, unknown>; children: ReactNode }) => {
+  Link: ({ to, params, search, hash, children, ...props }: { to: string; params?: { slug: string }; search?: Record<string, unknown>; hash?: string; children: ReactNode }) => {
     const query = new URLSearchParams(Object.entries(search ?? {}).map(([key, value]) => [key, String(value)])).toString();
-    return <a href={`${to.replace("$slug", params?.slug ?? "")}${query ? `?${query}` : ""}`} {...props}>{children}</a>;
+    return <a href={`${to.replace("$slug", params?.slug ?? "")}${query ? `?${query}` : ""}${hash ? `#${hash}` : ""}`} {...props}>{children}</a>;
   },
 }));
 vi.mock("streamdown", () => ({ Streamdown: ({ children, className }: { children: ReactNode; className?: string }) => <div className={className}>{children}</div> }));
@@ -181,6 +181,15 @@ describe("Tapped choices on the device", () => {
     expect(readTrail(blocked)).toEqual([]);
     expect(addTrail("why", blocked)).toEqual(["why"]);
     expect(localStorage.getItem(TRAIL_KEY)).toBeNull();
+  });
+});
+
+describe("The sources link in the guided scene", () => {
+  it("shows in the how do we know step and points at this topic", () => {
+    toReply();
+    expect(screen.queryByRole("link", { name: "Every source for this topic" })).toBeNull();
+    press("How do we know?");
+    expect(screen.getByRole("link", { name: "Every source for this topic" })).toHaveAttribute("href", "/references#topic-9");
   });
 });
 

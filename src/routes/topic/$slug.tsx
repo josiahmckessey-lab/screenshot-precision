@@ -7,6 +7,7 @@ import { DeeperLayer } from "@/components/app/DeeperLayer";
 import { TopicLanding } from "@/components/app/TopicLanding";
 import { loadDeeper } from "@/lib/deeper";
 import { loadScene } from "@/lib/scene";
+import { referenceHash } from "@/lib/references";
 import { SceneFlow } from "@/components/app/SceneFlow";
 import { FollowBanner } from "@/components/app/FollowBox";
 import { useFollowTarget } from "@/lib/follow-target";
@@ -17,7 +18,7 @@ import { readingLane, validateTopicSearch } from "@/lib/topic-screen";
 import { APP_DESCRIPTION,
   APP_NAME, DEPTH_TITLES, KEEP_READING_LABEL, ASK_DIFFERENT_LABEL, SCRIPTURE_LABEL,
   SCRIPTURE_MORE_LABEL, SCRIPTURE_WHY_LABEL,
-  TOPIC_PICTURE_LABEL, TOPIC_SENTENCE_LABEL, TRY_LABEL, LANDING_LABEL, SCENE_GUIDED_LINK,
+  TOPIC_PICTURE_LABEL, TOPIC_SENTENCE_LABEL, TRY_LABEL, LANDING_LABEL, SCENE_GUIDED_LINK, REFERENCES_TOPIC_LINK,
 } from "@/lib/brand";
 
 type ScriptureItem = { heading: string; verse: string; reference: string; explanation?: string };
@@ -167,7 +168,9 @@ function TopicPage() {
         <Card label={TOPIC_PICTURE_LABEL}><Md text={t.picture} /></Card>
         <Card label={TOPIC_SENTENCE_LABEL}><p className="text-2xl leading-snug">{t.sentence}</p></Card>
         <section className="space-y-6">
-          {levels.slice(0, depth).map((text, i) => <div key={i} id={`topic-level-${i + 1}`} className="scroll-mt-6"><Card label={DEPTH_TITLES[i] ?? ""}><Md text={text ?? ""} /></Card></div>)}
+          {levels.slice(0, depth).map((text, i) => <div key={i} id={`topic-level-${i + 1}`} className="scroll-mt-6"><Card label={DEPTH_TITLES[i] ?? ""}><Md text={text ?? ""} /></Card>
+            {i === 2 && <Link to="/references" hash={referenceHash(Number(t.slug.replace("topic-", "")))} className="inline-flex min-h-12 items-center text-muted-foreground underline underline-offset-4">{REFERENCES_TOPIC_LINK}</Link>}
+          </div>)}
           {showFit && t.deeper && <DeeperLayer slug={t.slug} data={t.deeper} chooserOpen={search.chooser} fits={search.fits} allOpen={search.all} wordsOpen={search.words}
             onFit={() => update({ fits: true, chooser: false })}
             onChoose={() => update({ chooser: true, read: Math.max(1, depth) })}

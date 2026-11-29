@@ -18,6 +18,7 @@ import { Route as IdeasRouteImport } from './routes/ideas'
 import { Route as InstallRouteImport } from './routes/install'
 import { Route as ManifestDotwebmanifestRouteImport } from './routes/manifest[.]webmanifest'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ReferencesRouteImport } from './routes/references'
 import { Route as SafetyRouteImport } from './routes/safety'
 import { Route as WalkRouteImport } from './routes/walk'
 import { Route as WhyRouteImport } from './routes/why'
@@ -71,6 +72,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReferencesRoute = ReferencesRouteImport.update({
+  id: '/references',
+  path: '/references',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SafetyRoute = SafetyRouteImport.update({
   id: '/safety',
   path: '/safety',
@@ -117,6 +123,7 @@ export interface FileRoutesByFullPath {
   '/install': typeof InstallRoute
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/privacy': typeof PrivacyRoute
+  '/references': typeof ReferencesRoute
   '/safety': typeof SafetyRoute
   '/walk': typeof WalkRoute
   '/why': typeof WhyRoute
@@ -135,6 +142,7 @@ export interface FileRoutesByTo {
   '/install': typeof InstallRoute
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/privacy': typeof PrivacyRoute
+  '/references': typeof ReferencesRoute
   '/safety': typeof SafetyRoute
   '/walk': typeof WalkRoute
   '/why': typeof WhyRoute
@@ -154,6 +162,7 @@ export interface FileRoutesById {
   '/install': typeof InstallRoute
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/privacy': typeof PrivacyRoute
+  '/references': typeof ReferencesRoute
   '/safety': typeof SafetyRoute
   '/walk': typeof WalkRoute
   '/why': typeof WhyRoute
@@ -174,6 +183,7 @@ export interface FileRouteTypes {
     | '/install'
     | '/manifest.webmanifest'
     | '/privacy'
+    | '/references'
     | '/safety'
     | '/walk'
     | '/why'
@@ -192,6 +202,7 @@ export interface FileRouteTypes {
     | '/install'
     | '/manifest.webmanifest'
     | '/privacy'
+    | '/references'
     | '/safety'
     | '/walk'
     | '/why'
@@ -210,6 +221,7 @@ export interface FileRouteTypes {
     | '/install'
     | '/manifest.webmanifest'
     | '/privacy'
+    | '/references'
     | '/safety'
     | '/walk'
     | '/why'
@@ -229,6 +241,7 @@ export interface RootRouteChildren {
   InstallRoute: typeof InstallRoute
   ManifestDotwebmanifestRoute: typeof ManifestDotwebmanifestRoute
   PrivacyRoute: typeof PrivacyRoute
+  ReferencesRoute: typeof ReferencesRoute
   SafetyRoute: typeof SafetyRoute
   WalkRoute: typeof WalkRoute
   WhyRoute: typeof WhyRoute
@@ -303,6 +316,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/references': {
+      id: '/references'
+      path: '/references'
+      fullPath: '/references'
+      preLoaderRoute: typeof ReferencesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/safety': {
       id: '/safety'
       path: '/safety'
@@ -365,6 +385,7 @@ const rootRouteChildren: RootRouteChildren = {
   InstallRoute: InstallRoute,
   ManifestDotwebmanifestRoute: ManifestDotwebmanifestRoute,
   PrivacyRoute: PrivacyRoute,
+  ReferencesRoute: ReferencesRoute,
   SafetyRoute: SafetyRoute,
   WalkRoute: WalkRoute,
   WhyRoute: WhyRoute,

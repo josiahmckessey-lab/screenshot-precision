@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-import { APP_NAME, FIND_GUIDE, HOME_BUTTON_LABEL, HOME_BUTTON_TEXT, TOPIC_FOOTER } from "@/lib/brand";
+import { APP_NAME, FIND_GUIDE, HOME_BUTTON_LABEL, HOME_BUTTON_TEXT, REFERENCES_FOOTER_LABEL, TOPIC_FOOTER } from "@/lib/brand";
 import { BackButton } from "./BackButton";
 import { CrisisButton } from "./CrisisHelp";
 import { FollowBox } from "./FollowBox";
@@ -47,6 +47,7 @@ export function AppShell({ children, hideBack = false, hideFooter = false, hideH
         <div className="flex flex-wrap gap-x-6 gap-y-3">
           <Link to="/about" className="inline-flex min-h-12 items-center underline underline-offset-4">About</Link>
           <Link to="/privacy" className="inline-flex min-h-12 items-center underline underline-offset-4">Privacy</Link>
+          <Link to="/references" className="inline-flex min-h-12 items-center underline underline-offset-4">{REFERENCES_FOOTER_LABEL}</Link>
           <Link to="/guide" className="inline-flex min-h-12 items-center underline underline-offset-4">{FIND_GUIDE}</Link>
         </div>
         <p className="text-sm text-muted-foreground">{TOPIC_FOOTER}</p>

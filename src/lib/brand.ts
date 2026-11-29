@@ -142,7 +142,7 @@ export const GUIDE_TEXT = "A guide is not professional care and not crisis care.
 export const QUESTION_CRISIS_TEXT =
   "If someone is in danger, call or text 988 (Suicide and Crisis Lifeline). For immediate danger, call 911.";
 export const QUESTION_SEND = "Send";
-export const QUESTION_IDEAS_HEADING = "Ideas from the model that relate";
+export const QUESTION_IDEAS_HEADING = "Ideas from this library's model that relate";
 export const QUESTION_SIT_LABEL = "A question to sit with";
 export const QUESTION_KNOW_MORE = "Know more";
 export const QUESTION_ENDS =
@@ -243,3 +243,10 @@ export const followBanner = (title: string) => `Your question sits closest to ${
 // Plain text, link to the examples, plain text, link to the Ask page, plain text.
 export const FOLLOW_NONE = ["That did not match anything here yet. ", "Try the topics", ", or ", "ask a different question", "."] as const;
 export const FOLLOW_PRIVACY = "A line typed into the box that follows you is sent to the same AI that sorts questions, only to work out where it belongs. It is not saved and not read by a person.";
+
+export const REFERENCES_HEADING = "Where this comes from";
+export const REFERENCES_INTRO = "Every idea here rests on research, long human wisdom, or this library's own model. Each source is listed with how settled it is. Sources are listed as best known and are being checked against the originals.";
+export const REFERENCES_LABELS_NOTE = "Established means strong, repeated research. Supported means real research with limits. Contested means serious researchers disagree. Model synthesis means a connection drawn by this library's model.";
+export const REFERENCES_FOOTER_LABEL = "Sources";
+export const REFERENCES_TOPIC_LINK = "Every source for this topic";
+export const THEOLOGY_CARD_TEXT = "The faith underneath this library's model, laid out in the open. Nothing on that page is required.";

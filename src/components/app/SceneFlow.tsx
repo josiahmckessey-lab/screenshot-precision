@@ -7,7 +7,7 @@ import { Md } from "@/components/app/TopicCards";
 import { Button } from "@/components/ui/button";
 import {
   LENS_LABELS, SCENE_RESTART, SCENE_ALL_SOURCES, SCENE_ANGLE_ASK, SCENE_ANGLE_LEAD, SCENE_BEHIND, SCENE_CLOSER, SCENE_CONTINUE,
-  SCENE_DOORS, SCENE_FULL_LINK, SCENE_FURTHER, SCENE_KNOW_LINE, SCENE_LANDED, SCENE_NEXT, SCENE_NEXT_CAPTION, SCENE_SOURCES,
+  SCENE_DOORS, SCENE_FULL_LINK, REFERENCES_TOPIC_LINK, SCENE_FURTHER, SCENE_KNOW_LINE, SCENE_LANDED, SCENE_NEXT, SCENE_NEXT_CAPTION, SCENE_SOURCES,
   SCENE_SURE, SCENE_VIEWS_HINT, SCENE_VIEWS_OTHER, SCENE_VIEWS_QUESTION, sceneBehindLabel,
 } from "@/lib/brand";
 import type { LensKey } from "@/lib/acknowledge";
@@ -16,6 +16,7 @@ import { pick_next_doors } from "@/lib/next-doors.functions";
 import type { SceneData, SceneDoor } from "@/lib/scene";
 import { addTrail, readTrail } from "@/lib/trail";
 import { useFollowTarget } from "@/lib/follow-target";
+import { referenceHash } from "@/lib/references";
 
 type Door = (typeof SCENE_DOORS)[number]["id"];
 type Step = "scene" | "views" | "angle" | "reply" | Door;
@@ -237,6 +238,7 @@ export function SceneFlow({ topic, scene }: { topic: Topic; scene: SceneData }) 
             </>}
           </section>}
           {sources ? <Md text={topic.level3} /> : step === last && <Button variant="quiet" className="min-h-12 rounded-full px-6 text-base" onClick={() => setSources(true)}>{SCENE_ALL_SOURCES}</Button>}
+          <Link to="/references" hash={referenceHash(scene.topic_number)} className={quietLink}>{REFERENCES_TOPIC_LINK}</Link>
           {closing(step)}
         </>);
         return section(step, step !== last, <>
