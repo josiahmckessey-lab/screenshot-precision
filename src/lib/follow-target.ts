@@ -5,10 +5,11 @@ import { useEffect, useRef } from "react";
 
 import type { LensKey } from "@/lib/acknowledge";
 import type { FollowAction } from "@/lib/follow-along";
+import type { IdeasResult } from "@/lib/ideas-session";
 import type { RelateNote } from "@/lib/relate";
 
 export type FollowTarget = { topicNumber: number; slug: string; intents: FollowAction[]; act: (intent: FollowAction, lens?: LensKey) => void; relate?: (note: RelateNote) => void };
-export type FollowBannerData = { slug: string; title: string; text: string };
+export type FollowBannerData = { slug: string; title: string; text: string; ideas?: IdeasResult };
 
 let target: FollowTarget | null = null;
 let banner: FollowBannerData | null = null;

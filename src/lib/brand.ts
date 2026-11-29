@@ -242,6 +242,7 @@ export const followUnderstood = (label: string) => `Understood as: ${label}`;
 export const followBanner = (title: string) => `Your question sits closest to ${title}. Here is where it is covered.`;
 // Plain text, link to the examples, plain text, link to the Ask page, plain text.
 export const FOLLOW_NONE = ["That did not match anything here yet. ", "Try the topics", ", or ", "ask a different question", "."] as const;
+export const FOLLOW_OTHER_IDEAS = "See the other ideas that relate";
 export const relateHeading = (title: string) => `How this relates to ${title}`;
 export const relateOpen = (title: string) => `Open ${title}`;
 export const RELATE_SHARED_LABEL = "Names both rest on";

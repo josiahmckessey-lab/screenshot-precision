@@ -246,20 +246,57 @@ describe("What the follow along box does with a line", () => {
     expect(screen.getByTestId("follow-chip")).toHaveTextContent("Understood as: Go deeper");
   });
 
-  it("goes to the results for several topics, saved on the device as the question box does", async () => {
+  it("goes to the best topic for a close fit with several topics, with the banner and a link to the other ideas", async () => {
     mocks.route.mockResolvedValue({ intent: "new" });
     mocks.sort.mockResolvedValue(sorted([4, 6, 2], { sayings: { 4: 2 } }));
     show("/topic/topic-09", <TopicStub />);
     await send("my brother will not talk to me");
-    expect(mocks.navigate).toHaveBeenCalledWith({ to: "/ideas" });
+    expect(mocks.navigate).toHaveBeenCalledTimes(1);
+    expect(mocks.navigate).toHaveBeenCalledWith({ to: "/topic/$slug", params: { slug: "topic-04" } });
+    expect(sessionStorage.getItem(IDEAS_SESSION_KEY)).toBeNull();
+    expect(mocks.rpc).not.toHaveBeenCalled();
+    cleanup();
+    render(<FollowBanner slug="topic-04" />);
+    const banner = screen.getByTestId("follow-banner");
+    expect(banner).toHaveTextContent("Your question sits closest to Topic four. Here is where it is covered.");
+    expect(within(banner).getByText("my brother will not talk to me")).toBeInTheDocument();
+    fireEvent.click(within(banner).getByRole("button", { name: "See the other ideas that relate" }));
+    expect(mocks.navigate).toHaveBeenLastCalledWith({ to: "/ideas" });
     expect(JSON.parse(sessionStorage.getItem(IDEAS_SESSION_KEY) ?? "null")).toEqual({
       text: "my brother will not talk to me", matches: [4, 6, 2], crisis: false, note: null, sayings: { 4: 2 }, fit: "close",
     });
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+
+  it("shows the banner with no link for a close fit with one topic", async () => {
+    mocks.route.mockResolvedValue({ intent: "new" });
+    mocks.sort.mockResolvedValue(sorted([4]));
+    show("/topic/topic-09", <TopicStub />);
+    await send("my brother will not talk to me");
+    expect(mocks.navigate).toHaveBeenCalledWith({ to: "/topic/$slug", params: { slug: "topic-04" } });
+    cleanup();
+    render(<FollowBanner slug="topic-04" />);
+    expect(screen.getByTestId("follow-banner")).toHaveTextContent("Your question sits closest to Topic four.");
+    expect(screen.queryByRole("button", { name: "See the other ideas that relate" })).toBeNull();
+  });
+
+  it("goes to the results for a loose fit, saved on the device as the question box does, with no banner", async () => {
+    mocks.route.mockResolvedValue({ intent: "new" });
+    mocks.sort.mockResolvedValue(sorted([4, 6, 2], { sayings: { 4: 2 }, fit: "loose" }));
+    show("/topic/topic-09", <TopicStub />);
+    await send("my brother will not talk to me");
+    expect(mocks.navigate).toHaveBeenCalledWith({ to: "/ideas" });
+    expect(JSON.parse(sessionStorage.getItem(IDEAS_SESSION_KEY) ?? "null")).toEqual({
+      text: "my brother will not talk to me", matches: [4, 6, 2], crisis: false, note: null, sayings: { 4: 2 }, fit: "loose",
+    });
+    cleanup();
+    render(<FollowBanner slug="topic-04" />);
+    expect(screen.queryByTestId("follow-banner")).toBeNull();
   });
 
   it("shows crisis help when the sorter flags the line", async () => {
     mocks.route.mockResolvedValue({ intent: "new" });
-    mocks.sort.mockResolvedValue(sorted([4], { crisis: true }));
+    mocks.sort.mockResolvedValue(sorted([4, 6], { crisis: true }));
     show("/about");
     await send("there is no point going on like this");
     expect(within(screen.getByTestId("follow-box")).getByText(QUESTION_CRISIS_TEXT)).toBeInTheDocument();

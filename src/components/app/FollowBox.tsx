@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { sanitizeNote } from "@/lib/acknowledge";
 import type { LensKey } from "@/lib/acknowledge";
-import { AGE_ACCEPTED_KEY, FOLLOW_NONE, FOLLOW_PLACEHOLDER, FOLLOW_SEND, QUESTION_CRISIS_TEXT, QUESTION_FINDING, followBanner, followUnderstood, relateHeading } from "@/lib/brand";
+import { AGE_ACCEPTED_KEY, FOLLOW_NONE, FOLLOW_OTHER_IDEAS, FOLLOW_PLACEHOLDER, FOLLOW_SEND, QUESTION_CRISIS_TEXT, QUESTION_FINDING, followBanner, followUnderstood, relateHeading } from "@/lib/brand";
 import { checkFollowReply, FOLLOW_CHIP_MS, FOLLOW_COLLAPSED_PATHS, FOLLOW_HIDDEN_PATHS, FOLLOW_MAX_CHARS, followLabel, followQuote, ruleIntent, type FollowAction, type FollowReply } from "@/lib/follow-along";
 import { route_follow } from "@/lib/follow-along.functions";
 import { clearFollowChip, getFollowTarget, readFollowChip, setFollowBanner, setFollowChip, takeFollowBanner, type FollowBannerData } from "@/lib/follow-target";
@@ -96,20 +96,19 @@ function FollowBar({ pathname, collapsed }: { pathname: string; collapsed: boole
     if (result.crisis) { setCrisis(true); return; }
     if (getFollowTarget()?.topicNumber === best) { perform("deeper"); return; }
     const understood = followUnderstood(followLabel("new"));
-    if (matches.length === 1) {
+    const fit = result.fit === "close" ? "close" : "loose";
+    const ideas: IdeasResult = { text: line, matches, crisis: false, note: sanitizeNote(result.note), sayings: sanitizeSayings(result.sayings, result.matches), fit };
+    // A close fit, or a single idea: straight to the best topic. The other ideas ride along in memory for the banner link.
+    if (fit === "close" || matches.length === 1) {
       const page = await supabase.from("library_pages").select("slug,title").eq("topic_number", best).eq("status", "active").maybeSingle();
       if (page.error || !page.data) { setNone(true); return; }
-      setFollowBanner({ slug: page.data.slug, title: page.data.title, text: line });
+      setFollowBanner({ slug: page.data.slug, title: page.data.title, text: line, ...(matches.length > 1 ? { ideas } : {}) });
       label(understood);
       setText("");
       await navigate({ to: "/topic/$slug", params: { slug: page.data.slug } });
       return;
     }
-    // Several ideas: the results screen, as the main question box does, without saving the question.
-    const ideas: IdeasResult = {
-      text: line, matches, crisis: false, note: sanitizeNote(result.note),
-      sayings: sanitizeSayings(result.sayings, result.matches), fit: result.fit === "close" ? "close" : "loose",
-    };
+    // A loose fit with several ideas: the results screen, as the main question box does, without saving the question.
     saveIdeas(sessionStorage, ideas);
     markIdeasFresh(sessionStorage);
     setText("");
@@ -190,10 +189,21 @@ function FollowBar({ pathname, collapsed }: { pathname: string; collapsed: boole
 /** Shown at the top of a topic reached from the box: where the line landed, with the reader's own words. */
 export function FollowBanner({ slug }: { slug: string }) {
   const [found, setFound] = useState<FollowBannerData | null>(null);
+  const navigate = useNavigate();
   useEffect(() => { const carried = takeFollowBanner(slug); if (carried) setFound(carried); }, [slug]);
   if (!found) return null;
+  const { ideas } = found;
+  // Saved on the device the same way the box saves a result, never to the questions table.
+  function others() {
+    if (!ideas) return;
+    saveIdeas(sessionStorage, ideas);
+    markIdeasFresh(sessionStorage);
+    void navigate({ to: "/ideas" });
+  }
   return <aside data-testid="follow-banner" className="mt-2 space-y-2 rounded-2xl border border-border bg-card p-4 text-card-foreground">
     <p className="text-base leading-relaxed">{followBanner(found.title)}</p>
     <blockquote className="whitespace-pre-wrap border-l-2 pl-4 text-base leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">{followQuote(found.text)}</blockquote>
+    {ideas && <button type="button" data-testid="follow-other-ideas" onClick={others}
+      className="inline-flex min-h-11 items-center text-left text-sm text-muted-foreground underline underline-offset-4">{FOLLOW_OTHER_IDEAS}</button>}
   </aside>;
 }
