@@ -233,3 +233,13 @@ export const SCENE_ALL_SOURCES = "All the sources";
 export const SCENE_NEXT = "Where this could lead next";
 export const SCENE_NEXT_CAPTION = "Picked by an AI from this library's own pages. It writes nothing here.";
 export const SCENE_PRIVACY = "While a picture is read step by step, a short note of which choices were tapped stays on this device for the visit only. When next pages are picked, those tapped choices, and no typed words, are sent to the same AI that sorts questions.";
+
+export const SCENE_RESTART = "Start this picture again";
+export const FOLLOW_PLACEHOLDER = "Ask, or say what you are looking for";
+export const FOLLOW_SEND = "Send";
+export const FOLLOW_LABELS = { sources: "Sources", deeper: "Go deeper", try: "Something to try", new: "A different question" } as const;
+export const followUnderstood = (label: string) => `Understood as: ${label}`;
+export const followBanner = (title: string) => `Your question sits closest to ${title}. Here is where it is covered.`;
+// Plain text, link to the examples, plain text, link to the Ask page, plain text.
+export const FOLLOW_NONE = ["That did not match anything here yet. ", "Try the topics", ", or ", "ask a different question", "."] as const;
+export const FOLLOW_PRIVACY = "A line typed into the box that follows you is sent to the same AI that sorts questions, only to work out where it belongs. It is not saved and not read by a person.";

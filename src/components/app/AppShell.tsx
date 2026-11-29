@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { APP_NAME, FIND_GUIDE, HOME_BUTTON_LABEL, HOME_BUTTON_TEXT, TOPIC_FOOTER } from "@/lib/brand";
 import { BackButton } from "./BackButton";
 import { CrisisButton } from "./CrisisHelp";
+import { FollowBox } from "./FollowBox";
 import { LampMark } from "./LampIllustration";
 
 export function Wordmark({ showLamp = true }: { showLamp?: boolean } = {}) {
@@ -21,7 +22,7 @@ export function Wordmark({ showLamp = true }: { showLamp?: boolean } = {}) {
 export function AppShell({ children, hideBack = false, hideFooter = false, hideHome = false }: { children: ReactNode; hideBack?: boolean; hideFooter?: boolean; hideHome?: boolean }) {
   const pathname = useLocation({ select: (location) => location.pathname });
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-6 pb-10 pt-[max(1.25rem,env(safe-area-inset-top))]">
+    <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-6 pb-[calc(2.5rem+var(--follow-bar,0px))] pt-[max(1.25rem,env(safe-area-inset-top))]">
       <header className="flex h-[71.8px] shrink-0 items-center justify-between gap-2 py-3">
         {pathname !== "/" && (
           <Link to="/" aria-label={`${APP_NAME} home`} className="inline-flex items-center">
@@ -51,6 +52,7 @@ export function AppShell({ children, hideBack = false, hideFooter = false, hideH
         <p className="text-sm text-muted-foreground">{TOPIC_FOOTER}</p>
       </footer>
       )}
+      <FollowBox hidden={hideFooter} />
     </div>
   );
 }

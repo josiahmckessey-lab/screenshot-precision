@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Smooth thread and follow along box: the guided scene grows as one thread with collapsed choices, typed lead in and reply, a restart link and reduced motion support; a pinned box on later screens reads a typed line on the device first, then asks the sorter's AI where it belongs, with the shared daily cap, a label of what was understood, a banner on the topic a line leads to, and the privacy sentence. 412 app checks pass; followed on a phone sized browser with one live line, and viewed on desktop. The banner for a single matching topic was covered by checks only, since the live line matched several topics.
+
 - [x] Field note on results: the sorter also names up to two fields, one checked AI note of at most 45 words is written from stored field lines with a stored line or thin note as fallback, shown with its label, caption and sources; privacy wording updated; all app checks pass and real questions were tried on a phone sized browser without saving any. Desktop layout not checked.
 
 - [x] Correct lamp placement only: restored the centered 240px home drawing, reserved the hidden home header mark space, removed the results drawing, and verified header marks on results and topic pages; 234 checks passed and phone and desktop displays confirmed unchanged header text positions with no runtime errors.

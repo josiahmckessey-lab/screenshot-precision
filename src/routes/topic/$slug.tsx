@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { createFileRoute, Link, notFound, useRouter, type ErrorComponentProps, type SearchSchemaInput } from "@tanstack/react-router";
 
 import { AppShell } from "@/components/app/AppShell";
@@ -7,6 +8,8 @@ import { TopicLanding } from "@/components/app/TopicLanding";
 import { loadDeeper } from "@/lib/deeper";
 import { loadScene } from "@/lib/scene";
 import { SceneFlow } from "@/components/app/SceneFlow";
+import { FollowBanner } from "@/components/app/FollowBox";
+import { useFollowTarget } from "@/lib/follow-target";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { supabase } from "@/integrations/supabase/client";
@@ -138,23 +141,40 @@ function TopicPage() {
   function update(patch: Partial<typeof search>) {
     void navigate({ search: (previous) => ({ ...previous, ...patch }), replace: true, resetScroll: false });
   }
-  if (t.scene && search.view !== "full") return <AppShell><SceneFlow key={t.slug} topic={t} scene={t.scene} /></AppShell>;
+  const guided = Boolean(t.scene) && search.view !== "full";
+  // Where a line typed into the follow along box sends the reader on the classic page.
+  const [jump, setJump] = useState<string | null>(null);
+  useEffect(() => {
+    if (!jump) return;
+    const el = document.getElementById(jump);
+    if (!el) return;
+    el.scrollIntoView?.({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    setJump(null);
+  }, [jump, depth]);
+  useFollowTarget(guided ? null : { topicNumber: Number(t.slug.replace("topic-", "")), slug: t.slug }, (intent) => {
+    if (intent === "try") { setJump("topic-try"); return; }
+    const next = intent === "sources" ? 3 : Math.min(3, depth + 1);
+    if (next !== depth) update({ read: next });
+    setJump(`topic-level-${next}`);
+  });
+  if (t.scene && guided) return <AppShell><FollowBanner key={`banner-${t.slug}`} slug={t.slug} /><SceneFlow key={t.slug} topic={t} scene={t.scene} /></AppShell>;
   return (
     <AppShell>
+      <FollowBanner key={`banner-${t.slug}`} slug={t.slug} />
       <article className="space-y-6 py-4">
         <h1 className="text-4xl leading-tight sm:text-5xl">{t.title}</h1>
         {t.scene && <Link to="/topic/$slug" params={{ slug: t.slug }} search={{}} className="inline-flex min-h-12 items-center text-muted-foreground underline underline-offset-4">{SCENE_GUIDED_LINK}</Link>}
         <Card label={TOPIC_PICTURE_LABEL}><Md text={t.picture} /></Card>
         <Card label={TOPIC_SENTENCE_LABEL}><p className="text-2xl leading-snug">{t.sentence}</p></Card>
         <section className="space-y-6">
-          {levels.slice(0, depth).map((text, i) => <Card key={i} label={DEPTH_TITLES[i] ?? ""}><Md text={text ?? ""} /></Card>)}
+          {levels.slice(0, depth).map((text, i) => <div key={i} id={`topic-level-${i + 1}`} className="scroll-mt-6"><Card label={DEPTH_TITLES[i] ?? ""}><Md text={text ?? ""} /></Card></div>)}
           {showFit && t.deeper && <DeeperLayer slug={t.slug} data={t.deeper} chooserOpen={search.chooser} fits={search.fits} allOpen={search.all} wordsOpen={search.words}
             onFit={() => update({ fits: true, chooser: false })}
             onChoose={() => update({ chooser: true, read: Math.max(1, depth) })}
             onAll={() => update({ all: true })} onWords={(words) => update({ words })} />}
           {canRead && <Button size="lg" variant="calm" className="min-h-12" onClick={() => update({ read: depth + 1 })}>{KEEP_READING_LABEL}</Button>}
         </section>
-        <Card label={TRY_LABEL}><Md text={t.try_text} /></Card>
+        <div id="topic-try" className="scroll-mt-6"><Card label={TRY_LABEL}><Md text={t.try_text} /></Card></div>
         <Card label={LANDING_LABEL}><TopicLanding key={t.slug} slug={t.slug} title={t.title} hasDeeper={Boolean(t.deeper)}
           onChoose={() => update({ chooser: true, read: Math.max(1, depth) })} /></Card>
         <ScriptureSection items={t.scripture} open={search.scripture} moreOpen={search.verses} onOpen={(scripture) => update({ scripture })} onMore={(verses) => update({ verses })} />

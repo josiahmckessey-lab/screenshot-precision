@@ -58,7 +58,7 @@ describe("Guided scene", () => {
     expect(picture.className).toContain("font-display");
     expect(picture.className).toContain("text-2xl");
     expect(screen.queryByText(topic.sentence)).toBeNull();
-    expect(screen.queryByTestId("scene-back")).toBeNull();
+    expect(screen.queryByTestId("scene-restart")).toBeNull();
     wholePage();
   });
 
@@ -72,18 +72,17 @@ describe("Guided scene", () => {
     within(screen.getByTestId("scene-step-views")).getAllByRole("button").forEach((b) => expect(b.className).toContain("min-h-12"));
     wholePage();
     press("Another explanation");
-    expect(screen.getByText("Here is one more angle to set beside it:")).toBeInTheDocument();
+    expect(screen.getByText("Here is one more angle to set beside it:", { selector: ".sr-only" })).toBeInTheDocument();
     expect(screen.getByText(topic.sentence).className).toContain("font-display");
     expect(screen.getByText("Does it add anything to yours?")).toBeInTheDocument();
     expect(sessionStorage.getItem(TRAIL_KEY)).toBeNull();
     wholePage();
-    fireEvent.click(screen.getByTestId("scene-back"));
     expect(screen.getByText("What would you say is going on?")).toBeInTheDocument();
   });
 
   it.each(SCENE_LANDED.map((c) => [c.label, c.reply, c.id] as const))("answers %s with its reply", (label, reply, id) => {
     toReply(label);
-    expect(screen.getByText(reply).className).toContain("font-display");
+    expect(screen.getByText(reply, { selector: ".sr-only" }).parentElement?.className).toContain("font-display");
     for (const other of SCENE_LANDED.filter((c) => c.id !== id)) expect(screen.queryByText(other.reply)).toBeNull();
     expect(screen.getByText("Want to look closer?")).toBeInTheDocument();
     expect(within(screen.getByTestId("scene-step-reply")).getAllByRole("button").map((b) => b.textContent))
@@ -190,5 +189,102 @@ describe("Privacy wording for the guided scene", () => {
     const { PRIVACY_SECTIONS } = await import("@/content/privacy");
     const sentence = "While a picture is read step by step, a short note of which choices were tapped stays on this device for the visit only. When next pages are picked, those tapped choices, and no typed words, are sent to the same AI that sorts questions.";
     expect(PRIVACY_SECTIONS.filter((section) => section.body.includes(sentence)).map((section) => section.lead)).toEqual(["In short.", "Kept on the device only."]);
+  });
+});
+
+describe("Growing thread", () => {
+  const order = () => Array.from(screen.getByTestId("scene-thread").children).map((el) => el.getAttribute("data-testid"));
+  const reduce = (matches: boolean) => vi.spyOn(window, "matchMedia").mockImplementation((query: string) => ({ matches, media: query } as MediaQueryList));
+  afterEach(() => vi.restoreAllMocks());
+
+  it("adds each new step below the earlier ones, which stay in the page but quieter", () => {
+    render(<SceneFlow topic={topic} scene={scene} />);
+    expect(order()).toEqual(["scene-step-scene"]);
+    press("Continue");
+    expect(order()).toEqual(["scene-step-scene", "scene-step-views"]);
+    expect(screen.getByText(topic.picture)).toBeInTheDocument();
+    expect(screen.getByTestId("scene-step-scene").className).toContain("text-muted-foreground");
+    expect(screen.getByTestId("scene-step-views").className).not.toContain("text-muted-foreground");
+    expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
+    press("Second view"); press("It adds to mine"); press("How do we know?");
+    expect(order()).toEqual(["scene-step-scene", "scene-step-views", "scene-step-angle", "scene-step-reply", "scene-step-know"]);
+    expect(screen.getByText(topic.sentence)).toBeInTheDocument();
+    wholePage();
+  });
+
+  it("collapses a finished choice to one small chip and drops the buttons not chosen", () => {
+    toReply("It differs from mine");
+    const views = within(screen.getByTestId("scene-step-views"));
+    expect(views.queryAllByRole("button")).toEqual([]);
+    expect(views.getByTestId("scene-chosen")).toHaveTextContent("First view");
+    expect(screen.queryByText("Second view")).toBeNull();
+    const angle = within(screen.getByTestId("scene-step-angle"));
+    expect(angle.getByTestId("scene-chosen")).toHaveTextContent("It differs from mine");
+    expect(angle.queryAllByRole("button")).toEqual([]);
+    press("What could be tried?");
+    const reply = within(screen.getByTestId("scene-step-reply"));
+    expect(reply.getByTestId("scene-chosen")).toHaveTextContent("What could be tried?");
+    expect(reply.queryAllByRole("button")).toEqual([]);
+    // The looks not opened yet are offered again under the newest step.
+    expect(within(screen.getByTestId("scene-step-try")).getAllByRole("button").map((b) => b.textContent)).toEqual(["Why does it work like this?", "How do we know?"]);
+  });
+
+  it("fades new steps in, and scrolls smoothly, when motion is allowed", () => {
+    reduce(false);
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    render(<SceneFlow topic={topic} scene={scene} />);
+    press("Continue");
+    expect(screen.getByTestId("scene-step-scene").className).not.toContain("thread-enter");
+    expect(screen.getByTestId("scene-step-views").className).toContain("thread-enter");
+    expect(scroll).toHaveBeenLastCalledWith({ behavior: "smooth", block: "start" });
+  });
+
+  it("shows no animation, types nothing out and scrolls at once under reduced motion", () => {
+    reduce(true);
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    toReply();
+    for (const step of ["views", "angle", "reply"]) expect(screen.getByTestId(`scene-step-${step}`).className).not.toContain("thread-enter");
+    expect(scroll).toHaveBeenLastCalledWith({ behavior: "auto", block: "start" });
+    expect(screen.getAllByTestId("typed-line").map((el) => el.textContent)).toEqual(["Here is one more angle to set beside it:", SCENE_LANDED[0].reply]);
+  });
+
+  it("types the lead in and the reply one character at a time while the whole line stays readable", async () => {
+    vi.useFakeTimers();
+    render(<SceneFlow topic={topic} scene={scene} />);
+    press("Continue"); press("First view");
+    const lead = "Here is one more angle to set beside it:";
+    const typed = () => screen.getAllByTestId("typed-line").at(-1)!;
+    const shown = () => typed().firstChild?.nodeType === Node.TEXT_NODE ? typed().firstChild?.textContent : "";
+    expect(screen.getByText(lead, { selector: ".sr-only" })).toBeInTheDocument();
+    expect(typed()).toHaveAttribute("aria-hidden", "true");
+    expect(shown()).toBe("");
+    await act(() => vi.advanceTimersByTimeAsync(399));
+    expect(shown()).toBe("");
+    await act(() => vi.advanceTimersByTimeAsync(1));
+    expect(shown()).toBe("H");
+    await act(() => vi.advanceTimersByTimeAsync(20 * 4));
+    expect(shown()).toBe("Here ");
+    await act(() => vi.advanceTimersByTimeAsync(20 * lead.length));
+    expect(shown()).toBe(lead);
+    // The topic sentence is not typed out.
+    expect(screen.getByText(topic.sentence)).toBeInTheDocument();
+    press("It adds to mine");
+    expect(screen.getByText(SCENE_LANDED[0].reply, { selector: ".sr-only" })).toBeInTheDocument();
+    expect(shown()).toBe("");
+    // A later render does not type the earlier line again.
+    expect(screen.getAllByTestId("typed-line")[0]?.firstChild?.textContent).toBe(lead);
+    await act(() => vi.advanceTimersByTimeAsync(400 + 20 * SCENE_LANDED[0].reply.length));
+    expect(shown()).toBe(SCENE_LANDED[0].reply);
+  });
+
+  it("clears the thread from the quiet link at its foot", () => {
+    toReply();
+    fireEvent.click(screen.getByRole("button", { name: "Start this picture again" }));
+    expect(order()).toEqual(["scene-step-scene"]);
+    expect(screen.getByRole("button", { name: "Continue" })).toBeInTheDocument();
+    expect(screen.queryByTestId("scene-chosen")).toBeNull();
+    wholePage();
   });
 });

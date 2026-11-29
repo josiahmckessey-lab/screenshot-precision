@@ -205,6 +205,19 @@
   animation: intro-home-fade 600ms ease-out both;
 }
 
+@utility thread-enter {
+  animation: fade-up 300ms ease-out both;
+}
+
+@utility follow-chip-fade {
+  animation: follow-chip 6s ease-in both;
+}
+
+@keyframes follow-chip {
+  0%, 85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
 @utility typing-cursor {
   animation: cursor-blink 900ms steps(1) infinite;
 }
