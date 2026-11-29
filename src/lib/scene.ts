@@ -9,7 +9,7 @@ export type SceneLens = {
   behind: { slug: string; title: string; shared: string[] }[];
 };
 export type SceneDoor = { topic_number: number; slug: string; home_line: string };
-export type SceneData = { topic_number: number; views: string[]; lenses: SceneLens[]; doors: SceneDoor[] };
+export type SceneData = { topic_number: number; ask_question?: string; views: string[]; lenses: SceneLens[]; doors: SceneDoor[] };
 
 const strings = (value: unknown): string[] => Array.isArray(value) ? value.filter((v): v is string => typeof v === "string" && v.trim().length > 0) : [];
 
@@ -39,7 +39,7 @@ export function buildDoors(related: unknown, pages: PageRow[]): SceneDoor[] {
 export async function loadScene(topicNumber: number): Promise<SceneData | null> {
   try {
     if (!Number.isInteger(topicNumber)) return null;
-    const scene = await supabase.from("library_scene").select("topic_number,views")
+    const scene = await supabase.from("library_scene").select("topic_number,views,ask_question")
       .eq("topic_number", topicNumber).eq("status", "active").maybeSingle();
     if (scene.error || !scene.data || !Array.isArray(scene.data.views)) return null;
     const [lenses, pages, deeper] = await Promise.all([
@@ -50,6 +50,8 @@ export async function loadScene(topicNumber: number): Promise<SceneData | null> 
     const pageRows = pages.error ? [] : pages.data ?? [];
     return {
       topic_number: topicNumber,
+      // The stored question for this picture, when the row has one.
+      ...(typeof scene.data.ask_question === "string" && scene.data.ask_question.trim() ? { ask_question: scene.data.ask_question.trim() } : {}),
       views: strings(scene.data.views),
       lenses: buildLenses(topicNumber, lenses.error ? [] : lenses.data ?? [], pageRows),
       doors: buildDoors(deeper.error ? null : deeper.data?.also_related, pageRows),

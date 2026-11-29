@@ -288,3 +288,22 @@ describe("Growing thread", () => {
     wholePage();
   });
 });
+
+describe("Scene question", () => {
+  it("shows the stored question when the scene has one, with the same hint and last button", () => {
+    render(<SceneFlow topic={topic} scene={{ ...scene, ask_question: "What keeps the shoes on the shelf?" }} />);
+    press("Continue");
+    expect(screen.getByRole("heading", { level: 2, name: "What keeps the shoes on the shelf?" })).toBeInTheDocument();
+    expect(screen.queryByText("What would you say is going on?")).toBeNull();
+    expect(screen.getByText("Take any that fit, or none.")).toBeInTheDocument();
+    expect(within(screen.getByTestId("scene-step-views")).getAllByRole("button").at(-1)).toHaveTextContent("Another explanation");
+    wholePage();
+  });
+
+  it("shows the default question when the scene has none", () => {
+    render(<SceneFlow topic={topic} scene={scene} />);
+    press("Continue");
+    expect(screen.getByRole("heading", { level: 2, name: "What would you say is going on?" })).toBeInTheDocument();
+    wholePage();
+  });
+});

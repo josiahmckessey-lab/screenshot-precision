@@ -182,7 +182,7 @@ export function SceneFlow({ topic, scene }: { topic: Topic; scene: SceneData }) 
         </>);
         if (step === "views") return section(step, view !== null, <>
           <div className="space-y-2">
-            <h2 className={display}>{SCENE_VIEWS_QUESTION}</h2>
+            <h2 className={display}>{scene.ask_question ?? SCENE_VIEWS_QUESTION}</h2>
             <p className={muted}>{SCENE_VIEWS_HINT}</p>
           </div>
           {view !== null ? <Chosen label={view} /> : <ul className="space-y-3">
