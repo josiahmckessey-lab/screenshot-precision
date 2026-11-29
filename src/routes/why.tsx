@@ -1,0 +1,27 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { AppShell } from "@/components/app/AppShell";
+import { WHY_HEADING, WHY_PARAGRAPHS } from "@/content/about";
+import { APP_DESCRIPTION, APP_NAME } from "@/lib/brand";
+
+export const Route = createFileRoute("/why")({
+  head: () => {
+    const title = `${WHY_HEADING} | ${APP_NAME}`;
+    return { meta: [
+      { title },
+      { name: "description", content: APP_DESCRIPTION },
+      { property: "og:title", content: title },
+      { property: "og:description", content: APP_DESCRIPTION },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex" },
+    ] };
+  },
+  component: WhyPage,
+});
+
+function WhyPage() {
+  return <AppShell><article className="space-y-6 py-8">
+    <h1 className="text-4xl leading-tight">{WHY_HEADING}</h1>
+    {WHY_PARAGRAPHS.map((paragraph) => <p key={paragraph} className="font-display text-lg leading-relaxed">{paragraph}</p>)}
+  </article></AppShell>;
+}

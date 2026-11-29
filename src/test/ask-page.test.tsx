@@ -24,24 +24,24 @@ async function open(path: string) {
 describe("Dedicated question page", () => {
   it("opens a general question box without a topic", async () => {
     const router = await open("/ask");
-    await waitFor(() => expect(mocks.box).toHaveBeenCalledWith({}));
+    await waitFor(() => expect(mocks.box).toHaveBeenCalledWith({ variant: "ask" }));
     expect(router.state.matches.at(-1)?.routeId).toBe("/ask");
     expect(mocks.from).not.toHaveBeenCalled();
   });
   it("scopes the question box to an active topic", async () => {
     await open("/ask?topic=topic-09");
-    await waitFor(() => expect(mocks.box).toHaveBeenCalledWith({ topicSlug: "topic-09" }));
+    await waitFor(() => expect(mocks.box).toHaveBeenCalledWith({ variant: "ask", topicSlug: "topic-09" }));
     expect(mocks.eq).toHaveBeenCalledWith("slug", "topic-09");
     expect(mocks.eq).toHaveBeenCalledWith("status", "active");
   });
   it("uses a general question box for an unknown topic", async () => {
     mocks.one.mockResolvedValue({ data: null, error: null });
     await open("/ask?topic=topic-99");
-    await waitFor(() => expect(mocks.box).toHaveBeenCalledWith({}));
+    await waitFor(() => expect(mocks.box).toHaveBeenCalledWith({ variant: "ask" }));
   });
   it("rejects malformed topic scope without querying", async () => {
     await open("/ask?topic=outside");
-    await waitFor(() => expect(mocks.box).toHaveBeenCalledWith({}));
+    await waitFor(() => expect(mocks.box).toHaveBeenCalledWith({ variant: "ask" }));
     expect(mocks.from).not.toHaveBeenCalled();
   });
 });

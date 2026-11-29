@@ -105,3 +105,9 @@ export const ABOUT_GUIDE_TEXT = "A message can go straight to Josiah, a guide.";
 export const PART_BY_TOPIC: Record<number, { number: number; title: string }> = Object.fromEntries(
   FRAMEWORK_PARTS.flatMap((part) => part.topics.map((topic) => [topic, { number: part.number, title: part.title }])),
 );
+
+export const WHY_HEADING = "Why ask at all?";
+export const WHY_PARAGRAPHS = [
+  "Most of what a person believes about themselves was handed over, not chosen. It was picked up from family, from hard years, and from the phrases everyone around them used. Those ideas work like glasses worn so long they stop being noticed. A question is the simplest way to hold them in the hand and look at them.",
+  "Questions do not fix anything on their own, and nobody here is graded on them. Change tends to come later, in small choices at the next moment that matters. But a good question holds the door open long enough for one of those choices to happen.",
+] as const;

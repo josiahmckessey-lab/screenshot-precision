@@ -31,4 +31,17 @@ describe("All starter questions", () => {
     await waitFor(() => expect(router.state.location.pathname).toBe(`/topic/${question.slug}`));
     expect(router.state.matches.at(-1)?.routeId).toBe("/topic/$slug");
   });
+  it("shows the new heading, its line and three closing rows", async () => {
+    routeTree.update({ component: Outlet });
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() }, history: createMemoryHistory({ initialEntries: ["/examples"] }) });
+    await router.load();
+    render(<RouterProvider router={router} />);
+    const heading = await screen.findByRole("heading", { level: 1, name: "Some questions open more than they ask." });
+    expect(heading.nextElementSibling?.textContent).toBe("Pick one that catches you. Each opens a picture, then a way to look closer.");
+    const rows = ["Walk the whole path", "Browse the topics", "Ask a question of your own"].map((name) => screen.getByRole("link", { name }));
+    expect(rows.map((row) => row.getAttribute("href"))).toEqual(["/walk", "/about#topics", "/ask"]);
+    rows.forEach((row) => expect(row.querySelector("svg")).toBeInTheDocument());
+    const lastQuestion = screen.getByRole("link", { name: STARTER_QUESTIONS.at(-1)!.text });
+    expect(lastQuestion.compareDocumentPosition(rows[0]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
 });

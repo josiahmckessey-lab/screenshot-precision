@@ -73,6 +73,24 @@ export const QUESTION_HANDLED_LINK = "How this is handled";
 export const QUESTION_FINDING = "Finding ideas that relate";
 export const HOME_LINK_TOPICS = "Browse the topics";
 export const HOME_LINK_EXAMPLES = "Try a few of these";
+export const HOME_DOOR_ASK_TITLE = "Would you like to ask a question?";
+export const HOME_DOOR_ASK_LINE = "Put one in your own words.";
+export const HOME_DOOR_EXPLORE_TITLE = "Would you like to explore some questions?";
+export const HOME_DOOR_EXPLORE_LINE = "See what others have wondered.";
+export const HOME_DOOR_WHY_TITLE = "Why am I here?";
+export const HOME_DOOR_WHY_LINE = "A short reason to ask at all.";
+export const ASK_HEADING = "The best answer starts with a good question.";
+export const ASK_SUB = "A good question is rarely the first one that comes to mind. It is usually the one underneath. Start with a sentence starter, or write your own.";
+export const ASK_PLACEHOLDER = "Finish a sentence, or begin your own.";
+export const ASK_STARTERS = [
+  "Why does it feel like",
+  "What would change if",
+  "How is ___ different from ___?",
+  "What makes it so hard to",
+  "Where does ___ come from?",
+] as const;
+export const ASK_SEND = "Find where this fits";
+export const ASK_BLANK = "___";
 export const CLOSEST_SAYING_LABEL = "Closest saying";
 export const IDEAS_LEAD_CLOSE = "Try a few of these. They sit close to what you set down.";
 export const IDEAS_LEAD_LOOSE = "Nothing here matches exactly, so here are a few pictures that sit nearby.";
@@ -111,7 +129,9 @@ export const KEPT_CHOICES = [
 export const KEPT_DONE = "Done";
 export const KEPT_TOPIC_LINK = "Look at the topic again";
 export const KEPT_PRIVACY = "If a small thing is kept for later, a note of which topic stays on this device only. It is never sent anywhere, and it is cleared once it has been answered.";
-export const EXAMPLES_TITLE = "Questions to start with";
+export const EXAMPLES_TITLE = "Some questions open more than they ask.";
+export const EXAMPLES_SUB = "Pick one that catches you. Each opens a picture, then a way to look closer.";
+export const EXAMPLES_ASK_LINK = "Ask a question of your own";
 export const QUESTION_SENT_SHORT = "Question saved. A person will read it later, not right away.";
 export const QUESTION_ERROR = "The question could not be saved. Please try again later.";
 export const FIND_GUIDE = "Find a guide";

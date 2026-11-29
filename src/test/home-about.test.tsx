@@ -3,7 +3,7 @@ import { createMemoryHistory, createRouter, Outlet, RouterProvider } from "@tans
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { routeTree } from "@/routeTree.gen";
-import { WELCOME_TEXT, WELCOME_TEXT_START } from "@/content/about";
+import { WELCOME_TEXT, WELCOME_TEXT_START, WHY_PARAGRAPHS } from "@/content/about";
 import { WELCOME_QUOTE } from "@/lib/brand";
 
 vi.mock("@/components/app/QuestionBox", () => ({ QuestionBox: () => <div data-testid="question-box" /> }));
@@ -22,21 +22,41 @@ async function open(path: string) {
 const flat = (text: string | null | undefined) => (text ?? "").replace(/\s+/g, " ");
 
 describe("Home and About welcome paragraph", () => {
-  it("keeps the long paragraph off the home screen and shows three quiet links", async () => {
+  it("shows three door cards on home and no question box, quote or long paragraph", async () => {
     await open("/");
-    const main = (await screen.findByTestId("question-box")).closest("main") ?? document.body;
+    const heading = await screen.findByRole("heading", { level: 1 });
+    const main = heading.closest("main") ?? document.body;
+    expect(screen.queryByTestId("question-box")).toBeNull();
+    expect(main.querySelector("textarea")).toBeNull();
     expect(flat(main.textContent)).not.toContain(WELCOME_TEXT_START.trim());
-    const hrefs = ["Walk the whole path", "Browse the topics", "Try a few of these"].map((name) => {
-      const link = screen.getByRole("link", { name });
-      expect(link.className).toContain("min-h-12");
-      return link.getAttribute("href");
+    expect(flat(main.textContent)).not.toContain(WELCOME_QUOTE);
+    const doors = [
+      ["Would you like to ask a question?", "Put one in your own words.", "/ask"],
+      ["Would you like to explore some questions?", "See what others have wondered.", "/examples"],
+      ["Why am I here?", "A short reason to ask at all.", "/why"],
+    ] as const;
+    const links = Array.from(main.querySelectorAll("nav a"));
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(doors.map((d) => d[2]));
+    links.forEach((link, i) => {
+      expect(link.className).toContain("min-h-[64px]");
+      expect(link.textContent).toBe(`${doors[i]![0]}${doors[i]![1]}`);
+      expect(link.querySelector("svg")).toBeInTheDocument();
     });
-    expect(hrefs).toEqual(["/walk", "/about#topics", "/examples"]);
-    const box = screen.getByTestId("question-box");
-    const walk = screen.getByRole("link", { name: "Walk the whole path" });
-    const quote = screen.getByText(WELCOME_QUOTE);
-    expect(box.compareDocumentPosition(walk) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(walk.compareDocumentPosition(quote) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Walk the whole path" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Try a few of these" })).toBeNull();
+    const footer = screen.getByRole("contentinfo");
+    expect(footer.querySelectorAll("button")).toHaveLength(1);
+    expect(Array.from(footer.querySelectorAll("a")).map((a) => a.getAttribute("href"))).toEqual(["/about", "/privacy", "/guide"]);
+  });
+
+  it("opens the why page with its heading and stored paragraphs", async () => {
+    await open("/why");
+    const heading = await screen.findByRole("heading", { level: 1, name: "Why ask at all?" });
+    const paragraphs = Array.from(heading.parentElement?.querySelectorAll("p") ?? []);
+    expect(paragraphs.map((p) => p.textContent)).toEqual([...WHY_PARAGRAPHS]);
+    paragraphs.forEach((p) => expect(p.className).toContain("font-display"));
+    expect(WHY_PARAGRAPHS[0]).toMatch(/^Most of what a person believes/);
+    expect(screen.getByRole("link", { name: "The Gift home" })).toBeInTheDocument();
   });
 
   it("shows the app name heading and short invitation below the restored home lamp", async () => {

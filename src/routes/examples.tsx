@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { AppShell } from "@/components/app/AppShell";
 import { STARTER_GROUPS, STARTER_QUESTIONS } from "@/content/starter-questions";
-import { APP_DESCRIPTION, APP_NAME, EXAMPLES_TITLE } from "@/lib/brand";
+import { APP_DESCRIPTION, APP_NAME, EXAMPLES_ASK_LINK, EXAMPLES_SUB, EXAMPLES_TITLE, HOME_LINK_TOPICS, WALK_TITLE } from "@/lib/brand";
 
 export const Route = createFileRoute("/examples")({
   head: () => {
@@ -27,6 +27,7 @@ function ExamplesPage() {
     <AppShell>
       <section className="space-y-6 py-4">
         <h1 className="text-4xl leading-tight">{EXAMPLES_TITLE}</h1>
+        <p className="text-lg leading-relaxed text-muted-foreground">{EXAMPLES_SUB}</p>
         {STARTER_GROUPS.map((group) => <section key={group} className="space-y-2">
         <h2 className="text-lg text-muted-foreground">{group}</h2>
         <ul className="divide-y divide-border">
@@ -40,6 +41,13 @@ function ExamplesPage() {
           ))}
         </ul>
         </section>)}
+        <nav>
+          <ul className="divide-y divide-border border-t border-border">
+            <li><Link to="/walk" className="flex min-h-12 w-full items-center justify-between gap-4 py-4 text-lg leading-relaxed underline underline-offset-4"><span>{WALK_TITLE}</span><ArrowRight aria-hidden="true" className="size-5 shrink-0" /></Link></li>
+            <li><Link to="/about" hash="topics" className="flex min-h-12 w-full items-center justify-between gap-4 py-4 text-lg leading-relaxed underline underline-offset-4"><span>{HOME_LINK_TOPICS}</span><ArrowRight aria-hidden="true" className="size-5 shrink-0" /></Link></li>
+            <li><Link to="/ask" className="flex min-h-12 w-full items-center justify-between gap-4 py-4 text-lg leading-relaxed underline underline-offset-4"><span>{EXAMPLES_ASK_LINK}</span><ArrowRight aria-hidden="true" className="size-5 shrink-0" /></Link></li>
+          </ul>
+        </nav>
       </section>
     </AppShell>
   );

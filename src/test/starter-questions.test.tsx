@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, cleanup, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { STARTER_QUESTIONS } from "@/content/starter-questions";
-import { QUESTION_ERROR } from "@/lib/brand";
+import { ASK_STARTERS, QUESTION_ERROR } from "@/lib/brand";
 import type { ReactNode } from "react";
 
 const actions = vi.hoisted(() => ({ insert: vi.fn(), rpc: vi.fn(), sorter: vi.fn(), navigate: vi.fn(), save: vi.fn() }));
@@ -211,5 +211,60 @@ describe("Starter question behavior", () => {
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "A habit" } });
     fireEvent.click(screen.getByRole("button", { name: /^Send$/ }));
     await waitFor(() => expect(actions.save).toHaveBeenCalledWith(sessionStorage, expect.objectContaining({ crisis: true, note: null })));
+  });
+});
+
+describe("Ask page question box", () => {
+  const box = () => screen.getByRole("textbox") as HTMLTextAreaElement;
+
+  it("shows the taller box, its own hint, the starters and a worded send button", () => {
+    render(<QuestionBox variant="ask" topicSlug="topic-01" />);
+    expect(box().className).toContain("min-h-[110px]");
+    expect(box().className).not.toContain("min-h-[96px]");
+    expect(box()).toHaveAttribute("placeholder", "Finish a sentence, or begin your own.");
+    expect([...ASK_STARTERS]).toEqual(["Why does it feel like", "What would change if", "How is ___ different from ___?", "What makes it so hard to", "Where does ___ come from?"]);
+    for (const starter of ASK_STARTERS) expect(screen.getByRole("button", { name: starter }).className).toContain("min-h-[36px]");
+    expect(screen.getByRole("button", { name: "Find where this fits" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Send" })).toBeNull();
+    expect(chipTexts()).toEqual([]);
+    expect(screen.queryByRole("link", { name: /Just looking around/ })).toBeNull();
+    expect(screen.getByRole("link", { name: "How this is handled" })).toHaveAttribute("href", "/privacy");
+  });
+
+  it("fills an empty box from a starter and selects the first blank without sending", () => {
+    render(<QuestionBox variant="ask" />);
+    fireEvent.click(screen.getByRole("button", { name: "How is ___ different from ___?" }));
+    expect(box()).toHaveValue("How is ___ different from ___?");
+    expect(box()).toHaveFocus();
+    expect([box().selectionStart, box().selectionEnd]).toEqual([7, 10]);
+    expectNothingSent();
+  });
+
+  it("adds a starter on a new line when the box already holds text", () => {
+    render(<QuestionBox variant="ask" />);
+    fireEvent.change(box(), { target: { value: "Something first" } });
+    fireEvent.click(screen.getByRole("button", { name: "Where does ___ come from?" }));
+    expect(box()).toHaveValue("Something first\nWhere does ___ come from?");
+    expect([box().selectionStart, box().selectionEnd]).toEqual([27, 30]);
+    fireEvent.click(screen.getByRole("button", { name: "Why does it feel like" }));
+    expect(box()).toHaveValue("Something first\nWhere does ___ come from?\nWhy does it feel like");
+    expect(box().selectionStart).toBe(box().value.length);
+    expectNothingSent();
+  });
+
+  it("sends with the topic passed through from the worded button", async () => {
+    actions.rpc.mockResolvedValue({ data: "id", error: null });
+    actions.sorter.mockResolvedValue(null);
+    render(<QuestionBox variant="ask" topicSlug="topic-09" />);
+    fireEvent.change(box(), { target: { value: "Why does it feel like too much" } });
+    fireEvent.click(screen.getByRole("button", { name: "Find where this fits" }));
+    await waitFor(() => expect(actions.rpc).toHaveBeenCalledWith("submit_question", { _topic_slug: "topic-09", _body: "Why does it feel like too much" }));
+  });
+
+  it("leaves the standard box unchanged", () => {
+    render(<QuestionBox />);
+    expect(box().className).toContain("min-h-[96px]");
+    expect(screen.getByRole("button", { name: "Send" })).toBeInTheDocument();
+    for (const starter of ASK_STARTERS) expect(screen.queryByRole("button", { name: starter })).toBeNull();
   });
 });

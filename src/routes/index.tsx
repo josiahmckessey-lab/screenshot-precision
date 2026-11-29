@@ -1,11 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { AppShell } from "@/components/app/AppShell";
-import { QuestionBox } from "@/components/app/QuestionBox";
 import { KeptCheckBack } from "@/components/app/KeptCheckBack";
 import { LampIllustration } from "@/components/app/LampIllustration";
 import { ArrowRight } from "lucide-react";
-import { APP_DESCRIPTION, APP_PREVIEW_TITLE, HOME_LINK_EXAMPLES, HOME_LINK_TOPICS, QUESTION_TITLE, WALK_TITLE, WELCOME_QUOTE } from "@/lib/brand";
+import { APP_DESCRIPTION, APP_PREVIEW_TITLE, HOME_DOOR_ASK_LINE, HOME_DOOR_ASK_TITLE, HOME_DOOR_EXPLORE_LINE, HOME_DOOR_EXPLORE_TITLE, HOME_DOOR_WHY_LINE, HOME_DOOR_WHY_TITLE } from "@/lib/brand";
 import { WELCOME_HEADING, WELCOME_INVITATION } from "@/content/about";
 
 export const Route = createFileRoute("/")({
@@ -22,7 +21,11 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const ROW = "flex min-h-12 w-full items-center justify-between gap-3 py-2 text-lg underline underline-offset-4";
+const DOORS = [
+  { to: "/ask", title: HOME_DOOR_ASK_TITLE, line: HOME_DOOR_ASK_LINE },
+  { to: "/examples", title: HOME_DOOR_EXPLORE_TITLE, line: HOME_DOOR_EXPLORE_LINE },
+  { to: "/why", title: HOME_DOOR_WHY_TITLE, line: HOME_DOOR_WHY_LINE },
+] as const;
 
 function Home() {
   return (
@@ -32,16 +35,18 @@ function Home() {
         <h1 className="text-center text-4xl leading-tight">{WELCOME_HEADING}</h1>
         <p className="text-center font-display text-lg leading-relaxed text-primary">{WELCOME_INVITATION}</p>
         <KeptCheckBack />
-        <section className="space-y-3 rounded-2xl border bg-card p-5 text-card-foreground">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{QUESTION_TITLE}</h2>
-          <QuestionBox />
-        </section>
-        <nav className="flex flex-col">
-          <Link to="/walk" className={ROW}><span>{WALK_TITLE}</span><ArrowRight aria-hidden="true" className="size-4 shrink-0" /></Link>
-          <Link to="/about" hash="topics" className={ROW}><span>{HOME_LINK_TOPICS}</span><ArrowRight aria-hidden="true" className="size-4 shrink-0" /></Link>
-          <Link to="/examples" className={ROW}><span>{HOME_LINK_EXAMPLES}</span><ArrowRight aria-hidden="true" className="size-4 shrink-0" /></Link>
+        <nav className="flex flex-col gap-3">
+          {DOORS.map((door) => (
+            <Link key={door.to} to={door.to}
+              className="grid min-h-[64px] w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border bg-card px-5 py-3 text-card-foreground hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring">
+              <span className="min-w-0">
+                <span className="block text-[18px] font-medium leading-snug">{door.title}</span>
+                <span className="block text-[14px] leading-snug text-muted-foreground">{door.line}</span>
+              </span>
+              <ArrowRight aria-hidden="true" className="size-5 shrink-0" />
+            </Link>
+          ))}
         </nav>
-        <p className="text-center font-display text-base italic leading-relaxed text-muted-foreground">{WELCOME_QUOTE}</p>
       </section>
     </AppShell>
   );
