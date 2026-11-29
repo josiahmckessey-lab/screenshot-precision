@@ -1,8 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppShell } from "@/components/app/AppShell";
 import { QuestionBox } from "@/components/app/QuestionBox";
 import { supabase } from "@/integrations/supabase/client";
-import { APP_DESCRIPTION, APP_NAME, ASK_HEADING, ASK_SUB, QUESTION_TITLE } from "@/lib/brand";
+import { APP_DESCRIPTION, APP_NAME, ASK_HEADING, ASK_SUB_START, ASK_WALK_LINK, QUESTION_TITLE } from "@/lib/brand";
 
 export const Route = createFileRoute("/ask")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -31,7 +31,7 @@ function AskPage() {
   const { topicSlug } = Route.useLoaderData();
   return <AppShell><section className="space-y-6 py-8">
     <h1 className="text-4xl leading-tight">{ASK_HEADING}</h1>
-    <p className="text-lg leading-relaxed text-muted-foreground">{ASK_SUB}</p>
+    <p className="text-lg leading-relaxed text-muted-foreground">{ASK_SUB_START}<Link to="/walk" className="underline underline-offset-4">{ASK_WALK_LINK}</Link>.</p>
     <QuestionBox variant="ask" key={topicSlug ?? "general"} {...(topicSlug ? { topicSlug } : {})} />
   </section></AppShell>;
 }

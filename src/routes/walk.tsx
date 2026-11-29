@@ -9,7 +9,7 @@ import { clearWalkStep, readWalkStep, saveWalkStep, validateWalkSearch } from "@
 import {
   APP_DESCRIPTION, APP_NAME, DEEPER_BROWSE, FIND_GUIDE, TOPIC_PICTURE_LABEL, TOPIC_SENTENCE_LABEL,
   WALK_AGAIN, WALK_BEGIN, WALK_CONTINUE, WALK_DONE_TEXT, WALK_DONE_TITLE, WALK_INTRO, WALK_LOAD_ERROR,
-  WALK_NEXT, WALK_QUESTION_LABEL, WALK_READ_TOPIC, WALK_RESTART, WALK_RETRY, WALK_TITLE,
+  WALK_NEXT, WALK_PICTURE_LABEL, WALK_QUESTION_LABEL, WALK_READ_TOPIC, WALK_RESTART, WALK_RETRY, WALK_TITLE,
 } from "@/lib/brand";
 
 const PAGE_TITLE = `${WALK_TITLE}, ${APP_NAME}`;
@@ -80,7 +80,10 @@ function WalkStep({ item, step, last }: { item: WalkItem; step: number; last: bo
   const answered = chosen !== null || item.options.length === 0;
   return (
     <article className="space-y-6 py-4">
-      <h1 className="text-4xl leading-tight sm:text-5xl">{item.title}</h1>
+      <div className="space-y-2">
+        <p data-testid="walk-number" className="text-sm text-muted-foreground">{WALK_PICTURE_LABEL(step)}</p>
+        <h1 className="text-4xl leading-tight sm:text-5xl">{item.title}</h1>
+      </div>
       <Card label={TOPIC_PICTURE_LABEL}><Md text={item.picture} /></Card>
       <Card label={TOPIC_SENTENCE_LABEL}><p className="text-2xl leading-snug">{item.sentence}</p></Card>
       <Card label={WALK_QUESTION_LABEL}>
@@ -96,18 +99,16 @@ function WalkStep({ item, step, last }: { item: WalkItem; step: number; last: bo
           {reply && <p className="rounded-2xl border bg-muted p-4 text-lg leading-relaxed">{reply}</p>}
         </div>
       </Card>
-      {answered && (
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <Button asChild size="lg" variant="calm">
+      <div className="flex flex-col gap-3 sm:flex-row">
+          <Button asChild size="lg" variant="calm" className="w-full sm:w-auto">
             {last
               ? <Link to="/walk" search={{ done: true }}>{WALK_NEXT}</Link>
               : <Link to="/walk" search={{ step: step + 1 }} onClick={() => { saveWalkStep(step + 1); }}>{WALK_NEXT}</Link>}
           </Button>
-          <Button asChild size="lg" variant="quiet" className="min-h-12 rounded-full">
+          {answered && <Button asChild size="lg" variant="quiet" className="min-h-12 rounded-full">
             <Link to="/topic/$slug" params={{ slug: item.slug }}>{WALK_READ_TOPIC}</Link>
-          </Button>
+          </Button>}
         </div>
-      )}
     </article>
   );
 }

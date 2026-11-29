@@ -1,7 +1,9 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { Home } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
-import { APP_NAME, FIND_GUIDE, TOPIC_FOOTER } from "@/lib/brand";
+import { APP_NAME, FIND_GUIDE, HOME_BUTTON_LABEL, HOME_BUTTON_TEXT, TOPIC_FOOTER } from "@/lib/brand";
 import { BackButton } from "./BackButton";
 import { CrisisButton } from "./CrisisHelp";
 import { LampMark } from "./LampIllustration";
@@ -16,7 +18,7 @@ export function Wordmark({ showLamp = true }: { showLamp?: boolean } = {}) {
 }
 
 // Shared safety help stays at the foot of the content, outside the reading lane.
-export function AppShell({ children, hideBack = false, hideFooter = false }: { children: ReactNode; hideBack?: boolean; hideFooter?: boolean }) {
+export function AppShell({ children, hideBack = false, hideFooter = false, hideHome = false }: { children: ReactNode; hideBack?: boolean; hideFooter?: boolean; hideHome?: boolean }) {
   const pathname = useLocation({ select: (location) => location.pathname });
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-6 pb-10 pt-[max(1.25rem,env(safe-area-inset-top))]">
@@ -25,6 +27,11 @@ export function AppShell({ children, hideBack = false, hideFooter = false }: { c
           <Link to="/" aria-label={`${APP_NAME} home`} className="inline-flex items-center">
             <LampMark />
           </Link>
+        )}
+        {!hideHome && pathname !== "/" && (
+          <Button asChild variant="ghost" className="min-h-[44px] min-w-[44px] rounded-full px-3 text-base">
+            <Link to="/" aria-label={HOME_BUTTON_LABEL}><Home aria-hidden="true" />{HOME_BUTTON_TEXT}</Link>
+          </Button>
         )}
       </header>
       {!hideBack && pathname !== "/" && <div className="flex justify-start"><BackButton /></div>}

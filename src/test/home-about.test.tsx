@@ -72,7 +72,7 @@ describe("Home and About welcome paragraph", () => {
     expect(kept.load).not.toHaveBeenCalled();
   });
 
-  it("opens the why page with its heading, four paragraphs and both buttons", async () => {
+  it("opens the why page with its heading, four paragraphs and three buttons", async () => {
     await open("/why");
     const heading = await screen.findByRole("heading", { level: 1, name: "Why ask at all?" });
     const paragraphs = Array.from(heading.parentElement?.querySelectorAll("p") ?? []);
@@ -84,7 +84,11 @@ describe("Home and About welcome paragraph", () => {
     expect(WHY_PARAGRAPHS[3]).toBe("Here, a question leads to a picture, a plain sentence, and a way to look closer at the research behind it. Take what fits and leave the rest.");
     const ask = screen.getByRole("link", { name: "Ask a question" });
     const explore = screen.getByRole("link", { name: "Explore some questions" });
-    expect([ask.getAttribute("href"), explore.getAttribute("href")]).toEqual(["/ask", "/examples"]);
+    const walk = screen.getByRole("link", { name: "Walk through the whole thing" });
+    expect([ask.getAttribute("href"), explore.getAttribute("href"), walk.getAttribute("href")]).toEqual(["/ask", "/examples", "/walk"]);
+    expect(explore.compareDocumentPosition(walk) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(ask.compareDocumentPosition(explore) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(walk.className).toContain("border");
     expect(ask.className).toContain("bg-primary");
     expect(explore.className).toContain("border");
     expect(paragraphs.at(-1)!.compareDocumentPosition(ask) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

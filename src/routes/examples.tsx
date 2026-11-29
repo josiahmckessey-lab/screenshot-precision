@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { AppShell } from "@/components/app/AppShell";
 import { STARTER_GROUPS, STARTER_QUESTIONS } from "@/content/starter-questions";
-import { APP_DESCRIPTION, APP_NAME, EXAMPLES_ASK_LINK, EXAMPLES_SUB, EXAMPLES_TITLE, HOME_LINK_TOPICS, WALK_TITLE } from "@/lib/brand";
+import { APP_DESCRIPTION, APP_NAME, EXAMPLES_ASK_LINK, EXAMPLES_TITLE, EXPLORE_SUB_START, EXPLORE_WALK_LINK, HOME_LINK_TOPICS, WALK_TITLE } from "@/lib/brand";
 
 export const Route = createFileRoute("/examples")({
   head: () => {
@@ -27,7 +27,7 @@ function ExamplesPage() {
     <AppShell>
       <section className="space-y-6 py-4">
         <h1 className="text-4xl leading-tight">{EXAMPLES_TITLE}</h1>
-        <p className="text-lg leading-relaxed text-muted-foreground">{EXAMPLES_SUB}</p>
+        <p className="text-lg leading-relaxed text-muted-foreground">{EXPLORE_SUB_START}<Link to="/walk" className="underline underline-offset-4">{EXPLORE_WALK_LINK}</Link>.</p>
         {STARTER_GROUPS.map((group) => <section key={group} className="space-y-2">
         <h2 className="text-lg text-muted-foreground">{group}</h2>
         <ul className="divide-y divide-border">

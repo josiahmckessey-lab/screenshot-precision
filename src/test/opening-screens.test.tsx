@@ -16,12 +16,20 @@ import { AgeScreen } from "@/components/app/AgeScreen";
 afterEach(() => { cleanup(); router.pathname = "/"; localStorage.clear(); });
 
 describe("Opening screens stay calm", () => {
-  it.each(["/about", "/ideas", "/walk", "/topic/topic-10"])("%s keeps only the linked lamp mark in the header", (path) => {
+  it.each(["/about", "/ideas", "/walk", "/topic/topic-10"])("%s keeps the linked lamp mark and a Home button in the header", (path) => {
     router.pathname = path;
     render(<AppShell><p>Page</p></AppShell>);
     const header = screen.getByRole("banner");
-    expect(header.textContent).toBe("");
+    expect(header.textContent).toBe("Home");
+    expect(header.textContent).not.toContain("The Gift");
     expect(header.querySelector("svg")).toBeInTheDocument();
+    const home = within(header).getByRole("link", { name: "Back to home" });
+    expect(home).toHaveAttribute("href", "/");
+    expect(home.className).toContain("min-h-[44px]");
+    expect(home.className).toContain("min-w-[44px]");
+    expect(home.querySelector("svg")).toBeInTheDocument();
+    const lamp = within(header).getByRole("link", { name: "The Gift home" });
+    expect(lamp.compareDocumentPosition(home) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(within(header).getByRole("link", { name: "The Gift home" })).toHaveAttribute("href", "/");
   });
 
@@ -38,6 +46,13 @@ describe("Opening screens stay calm", () => {
     expect(screen.queryByRole("contentinfo")).toBeNull();
     expect(screen.queryByRole("button", { name: "Crisis help" })).toBeNull();
     expect(screen.queryByRole("link", { name: "About" })).toBeNull();
+  });
+
+  it("age screen shows no Home button, even away from the home address", () => {
+    router.pathname = "/about";
+    render(<AppShell hideBack hideFooter hideHome><AgeScreen onContinue={() => {}} /></AppShell>);
+    expect(screen.queryByRole("link", { name: "Back to home" })).toBeNull();
+    expect(screen.getByRole("banner").textContent).toBe("");
   });
 
   it("crisis panel appears under the stop message only after continuing unchecked", () => {

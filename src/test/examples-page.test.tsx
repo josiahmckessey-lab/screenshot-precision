@@ -37,7 +37,12 @@ describe("All starter questions", () => {
     await router.load();
     render(<RouterProvider router={router} />);
     const heading = await screen.findByRole("heading", { level: 1, name: "Some questions open more than they ask." });
-    expect(heading.nextElementSibling?.textContent).toBe("Pick one that catches you. Each opens a picture, then a way to look closer.");
+    const intro = heading.nextElementSibling;
+    expect(intro?.textContent).toBe("Pick one that catches you. Each opens one picture, then a way to look closer. Or walk through the whole thing, step by step.");
+    const walk = intro?.querySelector("a");
+    expect(walk?.textContent).toBe("walk through the whole thing, step by step");
+    expect(walk?.getAttribute("href")).toBe("/walk");
+    expect(walk?.className).toContain("underline");
     const rows = ["Walk the whole path", "Browse the topics", "Ask a question of your own"].map((name) => screen.getByRole("link", { name }));
     expect(rows.map((row) => row.getAttribute("href"))).toEqual(["/walk", "/about#topics", "/ask"]);
     rows.forEach((row) => expect(row.querySelector("svg")).toBeInTheDocument());

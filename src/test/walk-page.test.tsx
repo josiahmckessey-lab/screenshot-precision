@@ -50,11 +50,16 @@ describe("Guided walk", () => {
     await open("/walk?step=5");
     expect(await screen.findByRole("heading", { level: 1, name: "Walk the whole path" })).toBeTruthy();
   });
-  it("shows the reply and the next buttons only after an answer, with no count", async () => {
+  it("shows Next before any answer, and the reply and topic link only after one, with no count", async () => {
     await open("/walk?step=3");
-    expect(await screen.findByRole("heading", { level: 1, name: "Topic 3" })).toBeTruthy();
+    const heading = await screen.findByRole("heading", { level: 1, name: "Topic 3" });
     expect(screen.getByText("Question 3")).toBeTruthy();
-    expect(screen.queryByRole("link", { name: "Next" })).toBeNull();
+    const number = screen.getByTestId("walk-number");
+    expect(number.textContent).toBe("Picture 3");
+    expect(number.className).toContain("text-muted-foreground");
+    expect(number.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Next" }).getAttribute("href")).toBe("/walk?step=4");
+    expect(screen.queryByRole("link", { name: "Read this topic" })).toBeNull();
     expect(screen.queryByText("Reply 1")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Answer 1" }));
     expect(screen.getByText("Reply 1")).toBeTruthy();
@@ -73,7 +78,29 @@ describe("Guided walk", () => {
     await waitFor(() => expect(router.state.location.search).toEqual({ step: 4 }));
     expect(readWalkStep()).toBe(4);
     expect(await screen.findByRole("heading", { level: 1, name: "Topic 4" })).toBeTruthy();
-    expect(screen.queryByRole("link", { name: "Next" })).toBeNull();
+    expect(screen.getByTestId("walk-number").textContent).toBe("Picture 4");
+  });
+  it("moves on and saves the step when Next is pressed without an answer", async () => {
+    const router = await open("/walk?step=7");
+    fireEvent.click(await screen.findByRole("link", { name: "Next" }));
+    await waitFor(() => expect(router.state.location.search).toEqual({ step: 8 }));
+    expect(readWalkStep()).toBe(8);
+    expect(await screen.findByRole("heading", { level: 1, name: "Topic 8" })).toBeTruthy();
+  });
+  it("goes from the last step to the done screen without an answer", async () => {
+    const router = await open("/walk?step=20");
+    expect((await screen.findByTestId("walk-number")).textContent).toBe("Picture 20");
+    fireEvent.click(screen.getByRole("link", { name: "Next" }));
+    await waitFor(() => expect(router.state.location.search).toEqual({ done: true }));
+    expect(await screen.findByRole("heading", { level: 1, name: "That is the whole path." })).toBeTruthy();
+    expect(screen.queryByTestId("walk-number")).toBeNull();
+    expect(document.body.textContent).not.toMatch(/Picture \d/);
+  });
+  it("shows no number on the entry screen", async () => {
+    await open("/walk");
+    expect(await screen.findByRole("heading", { level: 1, name: "Walk the whole path" })).toBeTruthy();
+    expect(screen.queryByTestId("walk-number")).toBeNull();
+    expect(document.body.textContent).not.toMatch(/Picture \d/);
   });
   it("moves from step 20 to the done screen and clears the saved step", async () => {
     saveWalkStep(20);

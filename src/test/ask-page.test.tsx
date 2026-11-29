@@ -27,7 +27,11 @@ describe("Dedicated question page", () => {
     await waitFor(() => expect(mocks.box).toHaveBeenCalledWith({ variant: "ask" }));
     expect(router.state.matches.at(-1)?.routeId).toBe("/ask");
     const heading = screen.getByRole("heading", { level: 1, name: "The best answer starts with a good question." });
-    expect(heading.nextElementSibling?.textContent).toBe("A good question is rarely the first one that comes to mind. It is usually the one underneath. Start with a sentence starter, or write your own.");
+    const intro = heading.nextElementSibling;
+    expect(intro?.textContent).toBe("A good question is rarely the first one that comes to mind. It is usually the one underneath. Start with a sentence starter, write your own, or walk through the whole thing.");
+    const walk = intro?.querySelector("a");
+    expect(walk?.textContent).toBe("walk through the whole thing");
+    expect(walk?.getAttribute("href")).toBe("/walk");
     expect(mocks.from).not.toHaveBeenCalled();
   });
   it("scopes the question box to an active topic", async () => {

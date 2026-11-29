@@ -115,3 +115,4 @@ export const WHY_PARAGRAPHS = [
 ] as const;
 export const WHY_ASK_BUTTON = "Ask a question";
 export const WHY_EXPLORE_BUTTON = "Explore some questions";
+export const WHY_WALK_BUTTON = "Walk through the whole thing";
