@@ -51,9 +51,9 @@ describe("Home and About welcome paragraph", () => {
     expect(lamp).toBeInTheDocument();
     expect(lamp?.compareDocumentPosition(heading) && lamp.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const header = screen.getByRole("banner");
-    expect(header.textContent).toBe("The Gift");
+    expect(header.textContent).toBe("");
     expect(header.querySelector("svg")).toBeNull();
-    expect(screen.getByRole("link", { name: "The Gift home" })).toHaveAttribute("href", "/");
+    expect(screen.queryByRole("link", { name: "The Gift home" })).toBeNull();
   });
 
   it("opens About with the long paragraph and its two links", async () => {

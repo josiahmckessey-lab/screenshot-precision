@@ -20,10 +20,12 @@ export function AppShell({ children, hideBack = false, hideFooter = false }: { c
   const pathname = useLocation({ select: (location) => location.pathname });
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-6 pb-10 pt-[max(1.25rem,env(safe-area-inset-top))]">
-      <header className="flex items-center justify-between gap-2 py-3">
-        <Link to="/" aria-label={`${APP_NAME} home`}>
-          <Wordmark showLamp={pathname !== "/"} />
-        </Link>
+      <header className="flex h-[71.8px] shrink-0 items-center justify-between gap-2 py-3">
+        {pathname !== "/" && (
+          <Link to="/" aria-label={`${APP_NAME} home`} className="inline-flex items-center">
+            <LampMark />
+          </Link>
+        )}
       </header>
       {!hideBack && pathname !== "/" && <div className="flex justify-start"><BackButton /></div>}
       <main className="flex flex-1 flex-col">

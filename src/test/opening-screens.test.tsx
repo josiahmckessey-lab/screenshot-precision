@@ -5,7 +5,7 @@ import { AGE_LABEL, AGE_STOP, QUESTION_CRISIS_TEXT } from "@/lib/brand";
 
 const router = vi.hoisted(() => ({ pathname: "/" }));
 vi.mock("@tanstack/react-router", () => ({
-  Link: ({ to, children }: { to: string; children: ReactNode }) => <a href={to}>{children}</a>,
+  Link: ({ to, children, ...props }: { to: string; children: ReactNode; "aria-label"?: string }) => <a href={to} {...props}>{children}</a>,
   useLocation: (options?: { select: (l: { pathname: string }) => unknown }) => options ? options.select({ pathname: router.pathname }) : { pathname: router.pathname },
 }));
 vi.mock("@/components/app/BackButton", () => ({ BackButton: () => null }));
@@ -16,12 +16,21 @@ import { AgeScreen } from "@/components/app/AgeScreen";
 afterEach(() => { cleanup(); router.pathname = "/"; localStorage.clear(); });
 
 describe("Opening screens stay calm", () => {
-  it.each(["/ideas", "/topic/topic-10"])("%s keeps the lamp mark in the header", (path) => {
+  it.each(["/about", "/ideas", "/walk", "/topic/topic-10"])("%s keeps only the linked lamp mark in the header", (path) => {
     router.pathname = path;
     render(<AppShell><p>Page</p></AppShell>);
     const header = screen.getByRole("banner");
-    expect(header.textContent).toBe("The Gift");
+    expect(header.textContent).toBe("");
     expect(header.querySelector("svg")).toBeInTheDocument();
+    expect(within(header).getByRole("link", { name: "The Gift home" })).toHaveAttribute("href", "/");
+  });
+
+  it("home has neither brand text nor a lamp mark in the header", () => {
+    render(<AppShell><p>Page</p></AppShell>);
+    const header = screen.getByRole("banner");
+    expect(header.textContent).toBe("");
+    expect(header.querySelector("svg")).toBeNull();
+    expect(within(header).queryByRole("link")).toBeNull();
   });
 
   it("age screen has no footer and no Crisis help button", () => {
