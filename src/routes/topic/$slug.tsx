@@ -10,6 +10,8 @@ import { loadScene } from "@/lib/scene";
 import { referenceHash } from "@/lib/references";
 import { SceneFlow } from "@/components/app/SceneFlow";
 import { FollowBanner } from "@/components/app/FollowBox";
+import { RelateCard } from "@/components/app/RelateCard";
+import type { RelateNote } from "@/lib/relate";
 import { useFollowTarget } from "@/lib/follow-target";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -145,19 +147,22 @@ function TopicPage() {
   const guided = Boolean(t.scene) && search.view !== "full";
   // Where a line typed into the follow along box sends the reader on the classic page.
   const [jump, setJump] = useState<string | null>(null);
+  // The card a typed line asked for, kept for this topic only and never stored.
+  const [relate, setRelate] = useState<{ slug: string; note: RelateNote } | null>(null);
   useEffect(() => {
     if (!jump) return;
     const el = document.getElementById(jump);
     if (!el) return;
     el.scrollIntoView?.({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     setJump(null);
-  }, [jump, depth]);
+  }, [jump, depth, relate]);
   useFollowTarget(guided ? null : { topicNumber: Number(t.slug.replace("topic-", "")), slug: t.slug }, (intent) => {
     if (intent === "try") { setJump("topic-try"); return; }
     const next = intent === "sources" ? 3 : Math.min(3, depth + 1);
     if (next !== depth) update({ read: next });
     setJump(`topic-level-${next}`);
-  });
+  }, (note) => { setRelate({ slug: t.slug, note }); setJump("topic-relate"); });
+  const related = relate?.slug === t.slug ? relate.note : null;
   if (t.scene && guided) return <AppShell><FollowBanner key={`banner-${t.slug}`} slug={t.slug} /><SceneFlow key={t.slug} topic={t} scene={t.scene} /></AppShell>;
   return (
     <AppShell>
@@ -178,6 +183,7 @@ function TopicPage() {
           {canRead && <Button size="lg" variant="calm" className="min-h-12" onClick={() => update({ read: depth + 1 })}>{KEEP_READING_LABEL}</Button>}
         </section>
         <div id="topic-try" className="scroll-mt-6"><Card label={TRY_LABEL}><Md text={t.try_text} /></Card></div>
+        {related && <div id="topic-relate" className="scroll-mt-6"><RelateCard note={related} currentTitle={t.title} /></div>}
         <Card label={LANDING_LABEL}><TopicLanding key={t.slug} slug={t.slug} title={t.title} hasDeeper={Boolean(t.deeper)}
           onChoose={() => update({ chooser: true, read: Math.max(1, depth) })} /></Card>
         <ScriptureSection items={t.scripture} open={search.scripture} moreOpen={search.verses} onOpen={(scripture) => update({ scripture })} onMore={(verses) => update({ verses })} />

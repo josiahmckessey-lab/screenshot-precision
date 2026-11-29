@@ -24,10 +24,12 @@ import { resetFollowMemory, useFollowTarget } from "@/lib/follow-target";
 import { IDEAS_SESSION_KEY } from "@/lib/ideas-session";
 
 const acted = vi.fn();
+const related = vi.fn();
 function TopicStub({ number = 9 }: { number?: number }) {
-  useFollowTarget({ topicNumber: number, slug: "topic-09" }, acted);
+  useFollowTarget({ topicNumber: number, slug: "topic-09" }, acted, related);
   return <p>Topic content</p>;
 }
+const relateCard = { other: { topic_number: 6, slug: "topic-06", title: "Topic six" }, note: null, sentences: ["Nine sentence.", "Six sentence."], shared: [], from: [] };
 const sorted = (matches: number[], extra: Record<string, unknown> = {}) => ({ ok: true, matches, sayings: {}, fit: "close", crisis: false, lenses: [], note: null, ...extra });
 
 function show(path: string, children: ReactNode = <p>Page content</p>) {
@@ -44,7 +46,7 @@ beforeEach(() => {
   localStorage.setItem(AGE_ACCEPTED_KEY, "true");
   sessionStorage.clear();
   resetFollowMemory();
-  for (const mock of [mocks.route, mocks.sort, mocks.navigate, mocks.from, mocks.rpc, acted]) mock.mockReset();
+  for (const mock of [mocks.route, mocks.sort, mocks.navigate, mocks.from, mocks.rpc, acted, related]) mock.mockReset();
   mocks.page = { slug: "topic-04", title: "Topic four" };
   mocks.from.mockImplementation(() => {
     const query = { select: () => query, eq: () => query, maybeSingle: async () => ({ data: mocks.page, error: null }) };
@@ -168,6 +170,31 @@ describe("What the follow along box does with a line", () => {
     expect(screen.getByTestId("follow-none")).toHaveTextContent("That did not match anything here yet. Try the topics, or ask a different question.");
     expect(within(screen.getByTestId("follow-none")).getByRole("link", { name: "Try the topics" })).toHaveAttribute("href", "/examples");
     expect(within(screen.getByTestId("follow-none")).getByRole("link", { name: "ask a different question" })).toHaveAttribute("href", "/ask");
+  });
+
+  it("hands a relate card to the topic and shows what the line was understood as", async () => {
+    mocks.route.mockResolvedValue({ intent: "relate", other: 6, relate: relateCard });
+    show("/topic/topic-09", <TopicStub />);
+    await send("how does this connect to healing forward");
+    expect(related).toHaveBeenCalledWith(relateCard);
+    expect(screen.getByTestId("follow-chip")).toHaveTextContent("Understood as: How this relates to Topic six");
+    expect(mocks.sort).not.toHaveBeenCalled();
+    expect(screen.getByPlaceholderText("Ask, or say what you are looking for")).toHaveValue("");
+  });
+
+  it("treats a relate reply that names the current topic, or comes on a page with no topic, as a different question", async () => {
+    mocks.sort.mockResolvedValue(null);
+    mocks.route.mockResolvedValue({ intent: "relate", other: 9, relate: { ...relateCard, other: { ...relateCard.other, topic_number: 9 } } });
+    show("/topic/topic-09", <TopicStub />);
+    await send("how does this connect to healing forward");
+    expect(related).not.toHaveBeenCalled();
+    expect(mocks.sort).toHaveBeenCalledTimes(1);
+    cleanup();
+    mocks.route.mockResolvedValue({ intent: "relate", other: 6, relate: relateCard });
+    show("/about");
+    await send("how does this connect to healing forward");
+    expect(related).not.toHaveBeenCalled();
+    expect(mocks.sort).toHaveBeenCalledTimes(2);
   });
 
   it("goes to the guide page for a guide line", async () => {

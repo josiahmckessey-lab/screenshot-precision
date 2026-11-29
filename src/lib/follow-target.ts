@@ -5,8 +5,9 @@ import { useEffect, useRef } from "react";
 
 import type { LensKey } from "@/lib/acknowledge";
 import type { FollowAction } from "@/lib/follow-along";
+import type { RelateNote } from "@/lib/relate";
 
-export type FollowTarget = { topicNumber: number; slug: string; intents: FollowAction[]; act: (intent: FollowAction, lens?: LensKey) => void };
+export type FollowTarget = { topicNumber: number; slug: string; intents: FollowAction[]; act: (intent: FollowAction, lens?: LensKey) => void; relate?: (note: RelateNote) => void };
 export type FollowBannerData = { slug: string; title: string; text: string };
 
 let target: FollowTarget | null = null;
@@ -32,14 +33,16 @@ export const clearFollowChip = () => { chip = null; };
 export function resetFollowMemory() { target = null; banner = null; chip = null; }
 
 /** A topic screen offers its actions to the box while it is shown. Pass null to offer none. */
-export function useFollowTarget(page: { topicNumber: number; slug: string } | null, act: FollowTarget["act"]) {
+export function useFollowTarget(page: { topicNumber: number; slug: string } | null, act: FollowTarget["act"], relate?: (note: RelateNote) => void) {
   const latest = useRef(act);
   latest.current = act;
+  const latestRelate = useRef(relate);
+  latestRelate.current = relate;
   const topicNumber = page?.topicNumber;
   const slug = page?.slug;
   useEffect(() => {
     if (topicNumber === undefined || slug === undefined || !Number.isInteger(topicNumber)) return;
-    const mine: FollowTarget = { topicNumber, slug, intents: ["sources", "deeper", "try"], act: (intent, lens) => latest.current(intent, lens) };
+    const mine: FollowTarget = { topicNumber, slug, intents: ["sources", "deeper", "try"], act: (intent, lens) => latest.current(intent, lens), relate: (note) => latestRelate.current?.(note) };
     target = mine;
     return () => { if (target === mine) target = null; };
   }, [topicNumber, slug]);

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { sanitizeNote } from "@/lib/acknowledge";
 import type { LensKey } from "@/lib/acknowledge";
-import { AGE_ACCEPTED_KEY, FOLLOW_NONE, FOLLOW_PLACEHOLDER, FOLLOW_SEND, QUESTION_CRISIS_TEXT, QUESTION_FINDING, followBanner, followUnderstood } from "@/lib/brand";
+import { AGE_ACCEPTED_KEY, FOLLOW_NONE, FOLLOW_PLACEHOLDER, FOLLOW_SEND, QUESTION_CRISIS_TEXT, QUESTION_FINDING, followBanner, followUnderstood, relateHeading } from "@/lib/brand";
 import { checkFollowReply, FOLLOW_CHIP_MS, FOLLOW_COLLAPSED_PATHS, FOLLOW_HIDDEN_PATHS, FOLLOW_MAX_CHARS, followLabel, followQuote, ruleIntent, type FollowAction, type FollowReply } from "@/lib/follow-along";
 import { route_follow } from "@/lib/follow-along.functions";
 import { clearFollowChip, getFollowTarget, readFollowChip, setFollowBanner, setFollowChip, takeFollowBanner, type FollowBannerData } from "@/lib/follow-target";
@@ -136,10 +136,19 @@ function FollowBar({ pathname, collapsed }: { pathname: string; collapsed: boole
     setBusy(true);
     try {
       const raw: unknown = await route({ data: { text: line, topic_number: getFollowTarget()?.topicNumber ?? null, intents } }).catch(() => null);
-      const reply: FollowReply = checkFollowReply(raw, intents);
+      const reply: FollowReply = checkFollowReply(raw, intents, getFollowTarget()?.topicNumber ?? null);
       if (reply.capped || reply.intent === "none") setNone(true);
       else if (reply.intent === "guide") { setText(""); await navigate({ to: "/guide" }); }
       else if (reply.intent === "new") await different(line);
+      else if (reply.intent === "relate") {
+        const target = getFollowTarget();
+        if (!reply.relate || !target?.relate) await different(line);
+        else {
+          target.relate(reply.relate);
+          label(followUnderstood(relateHeading(reply.relate.other.title)));
+          setText("");
+        }
+      }
       else perform(reply.intent, reply.lens);
     } catch {
       setNone(true);

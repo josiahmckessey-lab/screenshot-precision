@@ -242,6 +242,10 @@ export const followUnderstood = (label: string) => `Understood as: ${label}`;
 export const followBanner = (title: string) => `Your question sits closest to ${title}. Here is where it is covered.`;
 // Plain text, link to the examples, plain text, link to the Ask page, plain text.
 export const FOLLOW_NONE = ["That did not match anything here yet. ", "Try the topics", ", or ", "ask a different question", "."] as const;
+export const relateHeading = (title: string) => `How this relates to ${title}`;
+export const relateOpen = (title: string) => `Open ${title}`;
+export const RELATE_SHARED_LABEL = "Names both rest on";
+export const RELATE_PRIVACY = "When a typed line asks how two ideas connect, the line is sent to the same AI to find the other idea and to write one short note from this library's own sources. It is not saved.";
 export const FOLLOW_PRIVACY = "A line typed into the box that follows you is sent to the same AI that sorts questions, only to work out where it belongs. It is not saved and not read by a person.";
 
 export const REFERENCES_HEADING = "Where this comes from";

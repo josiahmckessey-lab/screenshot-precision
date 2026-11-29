@@ -14,6 +14,9 @@ vi.mock("@tanstack/react-router", () => ({
 vi.mock("streamdown", () => ({ Streamdown: ({ children, className }: { children: ReactNode; className?: string }) => <div className={className}>{children}</div> }));
 
 import { SceneFlow } from "@/components/app/SceneFlow";
+import { RelateCard } from "@/components/app/RelateCard";
+import { getFollowTarget } from "@/lib/follow-target";
+import type { RelateNote } from "@/lib/relate";
 import { SCENE_LANDED, SCENE_NEXT_CAPTION } from "@/lib/brand";
 import { buildLenses, type LensRow, type PageRow, type SceneData } from "@/lib/scene";
 import { addTrail, readTrail, TRAIL_KEY } from "@/lib/trail";
@@ -314,5 +317,53 @@ describe("Scene question", () => {
     press("Continue");
     expect(screen.getByRole("heading", { level: 2, name: "What would you say is going on?" })).toBeInTheDocument();
     wholePage();
+  });
+});
+
+describe("Relate card in the thread and on the classic page", () => {
+  const stored: RelateNote = { other: { topic_number: 6, slug: "topic-06", title: "Topic six" }, note: null, sentences: [topic.sentence, "Six sentence."], shared: ["Park 2010"], from: [] };
+  const written: RelateNote = { ...stored, note: "Both pictures rest on psychology about effort.", from: [
+    { topic_number: 9, line: "Psychology line", sure_label: "Supported" }, { topic_number: 6, line: "Six mind", sure_label: "Established" },
+  ] };
+
+  it("shows the AI note with its caption, what it drew from with each label, and a way to the other topic", () => {
+    render(<RelateCard note={written} currentTitle="Topic nine" />);
+    const card = screen.getByTestId("relate-card");
+    expect(within(card).getByRole("heading", { name: "How this relates to Topic six" })).toBeInTheDocument();
+    expect(within(card).getByText("Both pictures rest on psychology about effort.")).toBeInTheDocument();
+    expect(within(card).getByText("Written by an AI from this library's sources.")).toBeInTheDocument();
+    expect(within(card).queryByText("Six mind")).toBeNull();
+    fireEvent.click(within(card).getByRole("button", { name: "See what it drew from" }));
+    expect(within(card).getByText("Psychology line")).toBeInTheDocument();
+    expect(within(card).getByText("Six mind")).toBeInTheDocument();
+    expect(within(card).getByText("Supported")).toBeInTheDocument();
+    expect(within(card).getByText("Established")).toBeInTheDocument();
+    expect(within(card).getByRole("link", { name: "Open Topic six" })).toHaveAttribute("href", "/topic/topic-06");
+  });
+
+  it("shows both stored sentences and the shared names, with no AI caption, when there is no checked note", () => {
+    render(<RelateCard note={stored} currentTitle="Topic nine" />);
+    const card = screen.getByTestId("relate-card");
+    expect(within(card).getByText(topic.sentence)).toBeInTheDocument();
+    expect(within(card).getByText("Six sentence.")).toBeInTheDocument();
+    expect(within(card).getByText("Park 2010")).toBeInTheDocument();
+    expect(within(card).queryByText("Written by an AI from this library's sources.")).toBeNull();
+    expect(within(card).queryByRole("button", { name: "See what it drew from" })).toBeNull();
+    expect(within(card).getByRole("link", { name: "Open Topic six" })).toBeInTheDocument();
+    cleanup();
+    render(<RelateCard note={{ ...stored, shared: [] }} currentTitle="Topic nine" />);
+    expect(screen.queryByText("Names both rest on")).toBeNull();
+  });
+
+  it("adds the card to the thread without closing the step being read", () => {
+    render(<SceneFlow topic={topic} scene={scene} />);
+    press("Continue");
+    act(() => { getFollowTarget()?.relate?.(written); });
+    expect(within(screen.getByTestId("scene-step-relate")).getByTestId("relate-card")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "First view" })).toBeInTheDocument();
+    wholePage();
+    press("First view");
+    const steps = screen.getAllByTestId(/^scene-step-/).map((el) => el.getAttribute("data-testid"));
+    expect(steps).toEqual(["scene-step-scene", "scene-step-views", "scene-step-relate", "scene-step-angle"]);
   });
 });

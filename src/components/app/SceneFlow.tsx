@@ -17,9 +17,11 @@ import type { SceneData, SceneDoor } from "@/lib/scene";
 import { addTrail, readTrail } from "@/lib/trail";
 import { useFollowTarget } from "@/lib/follow-target";
 import { referenceHash } from "@/lib/references";
+import { RelateCard } from "@/components/app/RelateCard";
+import type { RelateNote } from "@/lib/relate";
 
 type Door = (typeof SCENE_DOORS)[number]["id"];
-type Step = "scene" | "views" | "angle" | "reply" | Door;
+type Step = "scene" | "views" | "angle" | "reply" | "relate" | Door;
 type Landed = (typeof SCENE_LANDED)[number]["id"];
 type Topic = { slug: string; title: string; picture: string; sentence: string; level1: string; level2: string; level3: string; try_text: string };
 
@@ -107,7 +109,9 @@ export function SceneFlow({ topic, scene }: { topic: Topic; scene: SceneData }) 
   const [still, setStill] = useState(false);
   const top = useRef<HTMLElement>(null);
   const nodes = useRef<Partial<Record<Step, HTMLElement | null>>>({});
-  const last = steps.at(-1) ?? "scene";
+  const [relate, setRelate] = useState<RelateNote | null>(null);
+  // The relate card sits in the thread where it was asked for, without ending the step before it.
+  const last = steps.filter((step) => step !== "relate").at(-1) ?? "scene";
 
   // The newest step is brought into view; smoothly, unless the device asks for less motion.
   useEffect(() => {
@@ -120,7 +124,7 @@ export function SceneFlow({ topic, scene }: { topic: Topic; scene: SceneData }) 
   function open(step: Step) {
     setStill(reducedMotion());
     // A closer look that is already in the thread moves to the end instead of appearing twice.
-    setSteps((now) => (now.includes(step) ? (step === "why" || step === "know" || step === "try" ? [...now.filter((s) => s !== step), step] : now) : [...now, step]));
+    setSteps((now) => (now.includes(step) ? (step === "why" || step === "know" || step === "try" || step === "relate" ? [...now.filter((s) => s !== step), step] : now) : [...now, step]));
     setFocus((now) => ({ step, n: (now?.n ?? 0) + 1 }));
   }
   function pickDoor(from: Step, door: Door) {
@@ -129,7 +133,7 @@ export function SceneFlow({ topic, scene }: { topic: Topic; scene: SceneData }) 
     open(door);
   }
   function restart() {
-    setSteps(["scene"]); setView(null); setLanded(null); setPicked({}); setDepth(1); setLens(null); setSources(false);
+    setSteps(["scene"]); setView(null); setLanded(null); setPicked({}); setDepth(1); setLens(null); setSources(false); setRelate(null);
     setRun((n) => n + 1);
     top.current?.scrollIntoView?.({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
   }
@@ -143,7 +147,7 @@ export function SceneFlow({ topic, scene }: { topic: Topic; scene: SceneData }) 
       if (steps.includes("why")) setDepth((now) => Math.min(3, now + 1));
       open("why");
     } else open("try");
-  });
+  }, (note) => { setRelate(note); open("relate"); });
 
   const reply = SCENE_LANDED.find((choice) => choice.id === landed);
   const active = scene.lenses.find((item) => item.lens === lens);
@@ -241,6 +245,7 @@ export function SceneFlow({ topic, scene }: { topic: Topic; scene: SceneData }) 
           <Link to="/references" hash={referenceHash(scene.topic_number)} className={quietLink}>{REFERENCES_TOPIC_LINK}</Link>
           {closing(step)}
         </>);
+        if (step === "relate") return relate ? section(step, false, <RelateCard note={relate} currentTitle={topic.title} />) : null;
         return section(step, step !== last, <>
           <Md text={topic.try_text} className={display} />
           {closing(step)}
