@@ -350,6 +350,36 @@ export type Database = {
         }
         Relationships: []
       }
+      library_references: {
+        Row: {
+          checked: boolean
+          claim: string
+          label: string
+          position: number
+          source: string
+          status: string
+          topic_number: number
+        }
+        Insert: {
+          checked?: boolean
+          claim: string
+          label: string
+          position: number
+          source: string
+          status?: string
+          topic_number: number
+        }
+        Update: {
+          checked?: boolean
+          claim?: string
+          label?: string
+          position?: number
+          source?: string
+          status?: string
+          topic_number?: number
+        }
+        Relationships: []
+      }
       library_scene: {
         Row: {
           ask_question: string | null
