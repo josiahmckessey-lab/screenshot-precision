@@ -350,6 +350,27 @@ export type Database = {
         }
         Relationships: []
       }
+      library_scene: {
+        Row: {
+          status: string
+          topic_number: number
+          version: string | null
+          views: Json
+        }
+        Insert: {
+          status?: string
+          topic_number: number
+          version?: string | null
+          views?: Json
+        }
+        Update: {
+          status?: string
+          topic_number?: number
+          version?: string | null
+          views?: Json
+        }
+        Relationships: []
+      }
       library_walk: {
         Row: {
           options: Json
