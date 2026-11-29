@@ -1,4 +1,4 @@
-import { cleanup, render, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { createMemoryHistory, createRouter, Outlet, RouterProvider } from "@tanstack/react-router";
 import { QueryClient } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -26,6 +26,8 @@ describe("Dedicated question page", () => {
     const router = await open("/ask");
     await waitFor(() => expect(mocks.box).toHaveBeenCalledWith({ variant: "ask" }));
     expect(router.state.matches.at(-1)?.routeId).toBe("/ask");
+    const heading = screen.getByRole("heading", { level: 1, name: "The best answer starts with a good question." });
+    expect(heading.nextElementSibling?.textContent).toBe("A good question is rarely the first one that comes to mind. It is usually the one underneath. Start with a sentence starter, or write your own.");
     expect(mocks.from).not.toHaveBeenCalled();
   });
   it("scopes the question box to an active topic", async () => {

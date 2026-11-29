@@ -5,12 +5,17 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { routeTree } from "@/routeTree.gen";
 import { WELCOME_TEXT, WELCOME_TEXT_START, WHY_PARAGRAPHS } from "@/content/about";
 import { WELCOME_QUOTE } from "@/lib/brand";
+import { MIN_WAIT_MS, saveKept } from "@/lib/kept";
+import type { ReactNode } from "react";
 
 vi.mock("@/components/app/QuestionBox", () => ({ QuestionBox: () => <div data-testid="question-box" /> }));
+const kept = vi.hoisted(() => ({ load: vi.fn() }));
+vi.mock("@/lib/match-topics.functions", async (original) => ({ ...(await original<typeof import("@/lib/match-topics.functions")>()), getKeptTopic: kept.load }));
+vi.mock("streamdown", () => ({ Streamdown: ({ children }: { children: ReactNode }) => <div>{children}</div> }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {
   from: () => ({ select: () => ({ eq: () => ({ in: async () => ({ data: [], error: null }) }) }) }),
 } }));
-afterEach(cleanup);
+afterEach(() => { cleanup(); localStorage.clear(); kept.load.mockReset(); });
 
 async function open(path: string) {
   routeTree.update({ component: Outlet });
@@ -49,13 +54,40 @@ describe("Home and About welcome paragraph", () => {
     expect(Array.from(footer.querySelectorAll("a")).map((a) => a.getAttribute("href"))).toEqual(["/about", "/privacy", "/guide"]);
   });
 
-  it("opens the why page with its heading and stored paragraphs", async () => {
+  it("shows the check back above the doors when a kept item is old enough", async () => {
+    kept.load.mockResolvedValue({ try_text: "A stored small thing" });
+    saveKept({ slug: "topic-10", title: "A topic", at: Date.now() - MIN_WAIT_MS });
+    await open("/");
+    const small = await screen.findByText("A stored small thing");
+    const invitation = screen.getByText("Nothing here is graded.");
+    const door = screen.getByRole("link", { name: /Would you like to ask a question\?/ });
+    expect(invitation.compareDocumentPosition(small) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(small.compareDocumentPosition(door) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("shows no check back on home for a recently kept item", async () => {
+    saveKept({ slug: "topic-10", title: "A topic", at: Date.now() });
+    await open("/");
+    await screen.findByRole("link", { name: /Why am I here\?/ });
+    expect(kept.load).not.toHaveBeenCalled();
+  });
+
+  it("opens the why page with its heading, four paragraphs and both buttons", async () => {
     await open("/why");
     const heading = await screen.findByRole("heading", { level: 1, name: "Why ask at all?" });
     const paragraphs = Array.from(heading.parentElement?.querySelectorAll("p") ?? []);
     expect(paragraphs.map((p) => p.textContent)).toEqual([...WHY_PARAGRAPHS]);
     paragraphs.forEach((p) => expect(p.className).toContain("font-display"));
+    expect(WHY_PARAGRAPHS).toHaveLength(4);
     expect(WHY_PARAGRAPHS[0]).toMatch(/^Most of what a person believes/);
+    expect(WHY_PARAGRAPHS[2]).toBe("A person is not a finished thing. Every person is a seed with a real direction, still growing. Asking where that direction points is not a test. It is how the growing gets noticed.");
+    expect(WHY_PARAGRAPHS[3]).toBe("Here, a question leads to a picture, a plain sentence, and a way to look closer at the research behind it. Take what fits and leave the rest.");
+    const ask = screen.getByRole("link", { name: "Ask a question" });
+    const explore = screen.getByRole("link", { name: "Explore some questions" });
+    expect([ask.getAttribute("href"), explore.getAttribute("href")]).toEqual(["/ask", "/examples"]);
+    expect(ask.className).toContain("bg-primary");
+    expect(explore.className).toContain("border");
+    expect(paragraphs.at(-1)!.compareDocumentPosition(ask) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByRole("link", { name: "The Gift home" })).toBeInTheDocument();
   });
 

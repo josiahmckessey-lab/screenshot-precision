@@ -11,7 +11,7 @@ export const INTRO_LINES = [
   "A person is one whole creature, not a pile of separate parts.",
   "Change happens in the whole of a person, one small choice at a time.",
 ] as const;
-export const WELCOME_TEXT_START = "This library begins in one place. A person is made to be whole, with every part of life held together as one identity, and that wholeness starts with love. This library does not try to answer everything in life. It begins here, and a question usually reads differently once it is held from this starting point. Begin with a question above, ";
+export const WELCOME_TEXT_START = "This library begins in one place. A person is made to be whole, with every part of life held together as one identity, and that wholeness starts with love. This library does not try to answer everything in life. It begins here, and a question usually reads differently once it is held from this starting point. Begin with a question on the Ask page, ";
 export const WELCOME_TEXT_JOIN = ", or ";
 export const WELCOME_TEXT = `${WELCOME_TEXT_START}${WELCOME_WALK_LABEL}${WELCOME_TEXT_JOIN}${WELCOME_TOPICS_LABEL}.`;
 export const RESEARCH_HEADING = "A wellbeing library";
@@ -110,4 +110,8 @@ export const WHY_HEADING = "Why ask at all?";
 export const WHY_PARAGRAPHS = [
   "Most of what a person believes about themselves was handed over, not chosen. It was picked up from family, from hard years, and from the phrases everyone around them used. Those ideas work like glasses worn so long they stop being noticed. A question is the simplest way to hold them in the hand and look at them.",
   "Questions do not fix anything on their own, and nobody here is graded on them. Change tends to come later, in small choices at the next moment that matters. But a good question holds the door open long enough for one of those choices to happen.",
+  "A person is not a finished thing. Every person is a seed with a real direction, still growing. Asking where that direction points is not a test. It is how the growing gets noticed.",
+  "Here, a question leads to a picture, a plain sentence, and a way to look closer at the research behind it. Take what fits and leave the rest.",
 ] as const;
+export const WHY_ASK_BUTTON = "Ask a question";
+export const WHY_EXPLORE_BUTTON = "Explore some questions";
