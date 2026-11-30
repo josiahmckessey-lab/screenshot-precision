@@ -9,17 +9,15 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { AppShell } from "@/components/app/AppShell";
-import { AgeScreen } from "@/components/app/AgeScreen";
-import { WelcomeIntro } from "@/components/app/WelcomeIntro";
 import { InstallHintProvider } from "@/components/app/InstallHint";
-import { INTRO_COMPLETED_KEY, shouldPlayIntro } from "@/lib/welcome-intro";
-import { APP_DESCRIPTION, AGE_ACCEPTED_KEY, APP_NAME, APP_PREVIEW_TITLE } from "@/lib/brand";
+import { markWelcomeDone, needsWelcome, readAdult, welcomeDone, WELCOME_EVENT } from "@/lib/welcome";
+import { APP_DESCRIPTION, APP_NAME, APP_PREVIEW_TITLE } from "@/lib/brand";
 
 function NotFoundComponent() {
   return (
@@ -130,39 +128,32 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useLocation({ select: (l) => l.pathname });
   const router = useRouter();
-  // null until the device's local answer is read (after hydration).
+  // Both are null or false until the device's own answers are read (after hydration).
   const [adult, setAdult] = useState<boolean | null>(null);
-  const [intro, setIntro] = useState(false);
-  const [introEligible, setIntroEligible] = useState(false);
-  const [homeFade, setHomeFade] = useState(false);
+  const [done, setDone] = useState(false);
+  const previous = useRef(pathname);
   useEffect(() => {
-    const alreadyAdult = localStorage.getItem(AGE_ACCEPTED_KEY) === "true";
-    setAdult(alreadyAdult);
-    setIntroEligible(shouldPlayIntro(alreadyAdult, localStorage.getItem(INTRO_COMPLETED_KEY)));
+    const read = () => { setAdult(readAdult()); setDone(welcomeDone()); };
+    read();
+    window.addEventListener(WELCOME_EVENT, read);
+    return () => window.removeEventListener(WELCOME_EVENT, read);
   }, []);
-  // The safety page is always reachable, even before the age screen.
-  const gated = pathname !== "/safety" && adult !== true;
+  useEffect(() => {
+    if (adult === null) return;
+    const from = previous.current;
+    previous.current = pathname;
+    // Leaving the welcome flow for any page counts as having seen it.
+    if (adult && !done && from === "/welcome" && pathname !== "/welcome") { markWelcomeDone(); return; }
+    if (needsWelcome(pathname, adult, done)) void router.navigate({ to: "/welcome", search: { s: "welcome" }, replace: true });
+  }, [pathname, adult, done, router]);
+  // The safety page and the welcome flow are always reachable.
+  const open = pathname === "/safety" || pathname === "/welcome" || (adult === true && !needsWelcome(pathname, adult, done));
 
   return (
     <QueryClientProvider client={queryClient}>
       <InstallHintProvider>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      {gated ? (
-        <AppShell hideBack hideFooter hideHome>{adult === false && <AgeScreen onContinue={() => {
-          setAdult(true);
-          setIntro(introEligible);
-          if (introEligible) void router.navigate({ to: "/" });
-        }} />}</AppShell>
-      ) : intro && pathname !== "/safety" ? (
-        <WelcomeIntro onFinish={() => {
-          localStorage.setItem(INTRO_COMPLETED_KEY, "true");
-          setIntro(false);
-          setHomeFade(true);
-          void router.navigate({ to: "/" });
-        }} />
-      ) : (
-        <div className={homeFade ? "intro-home-fade" : "contents"}><Outlet /></div>
-      )}
+      {open ? <Outlet /> : <AppShell hideBack hideFooter hideHome>{null}</AppShell>}
       <Toaster position="top-center" />
       </InstallHintProvider>
     </QueryClientProvider>

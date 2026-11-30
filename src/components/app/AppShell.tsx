@@ -19,7 +19,7 @@ export function Wordmark({ showLamp = true }: { showLamp?: boolean } = {}) {
 }
 
 // Shared safety help stays at the foot of the content, outside the reading lane.
-export function AppShell({ children, hideBack = false, hideFooter = false, hideHome = false }: { children: ReactNode; hideBack?: boolean; hideFooter?: boolean; hideHome?: boolean }) {
+export function AppShell({ children, hideBack = false, hideFooter = false, hideHome = false, crisisOnly = false }: { children: ReactNode; hideBack?: boolean; hideFooter?: boolean; hideHome?: boolean; crisisOnly?: boolean }) {
   const pathname = useLocation({ select: (location) => location.pathname });
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-6 pb-[calc(2.5rem+var(--follow-bar,0px))] pt-[max(1.25rem,env(safe-area-inset-top))]">
@@ -44,6 +44,7 @@ export function AppShell({ children, hideBack = false, hideFooter = false, hideH
       {!hideFooter && (
       <footer className="space-y-3 pt-10 text-base">
         <div className="flex justify-start"><CrisisButton className="min-h-12" /></div>
+        {!crisisOnly && <>
         <div className="flex flex-wrap gap-x-6 gap-y-3">
           <Link to="/about" className="inline-flex min-h-12 items-center underline underline-offset-4">About</Link>
           <Link to="/privacy" className="inline-flex min-h-12 items-center underline underline-offset-4">Privacy</Link>
@@ -51,6 +52,7 @@ export function AppShell({ children, hideBack = false, hideFooter = false, hideH
           <Link to="/guide" className="inline-flex min-h-12 items-center underline underline-offset-4">{FIND_GUIDE}</Link>
         </div>
         <p className="text-sm text-muted-foreground">{TOPIC_FOOTER}</p>
+        </>}
       </footer>
       )}
       <FollowBox hidden={hideFooter} />

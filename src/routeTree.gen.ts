@@ -21,6 +21,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ReferencesRouteImport } from './routes/references'
 import { Route as SafetyRouteImport } from './routes/safety'
 import { Route as WalkRouteImport } from './routes/walk'
+import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as WhyRouteImport } from './routes/why'
 import { Route as AboutTheologyRouteImport } from './routes/about_.theology'
 import { Route as TopicSlugRouteImport } from './routes/topic/$slug'
@@ -87,6 +88,11 @@ const WalkRoute = WalkRouteImport.update({
   path: '/walk',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WelcomeRoute = WelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WhyRoute = WhyRouteImport.update({
   id: '/why',
   path: '/why',
@@ -126,6 +132,7 @@ export interface FileRoutesByFullPath {
   '/references': typeof ReferencesRoute
   '/safety': typeof SafetyRoute
   '/walk': typeof WalkRoute
+  '/welcome': typeof WelcomeRoute
   '/why': typeof WhyRoute
   '/about/theology': typeof AboutTheologyRoute
   '/topic/$slug': typeof TopicSlugRoute
@@ -145,6 +152,7 @@ export interface FileRoutesByTo {
   '/references': typeof ReferencesRoute
   '/safety': typeof SafetyRoute
   '/walk': typeof WalkRoute
+  '/welcome': typeof WelcomeRoute
   '/why': typeof WhyRoute
   '/about/theology': typeof AboutTheologyRoute
   '/topic/$slug': typeof TopicSlugRoute
@@ -165,6 +173,7 @@ export interface FileRoutesById {
   '/references': typeof ReferencesRoute
   '/safety': typeof SafetyRoute
   '/walk': typeof WalkRoute
+  '/welcome': typeof WelcomeRoute
   '/why': typeof WhyRoute
   '/about_/theology': typeof AboutTheologyRoute
   '/topic/$slug': typeof TopicSlugRoute
@@ -186,6 +195,7 @@ export interface FileRouteTypes {
     | '/references'
     | '/safety'
     | '/walk'
+    | '/welcome'
     | '/why'
     | '/about/theology'
     | '/topic/$slug'
@@ -205,6 +215,7 @@ export interface FileRouteTypes {
     | '/references'
     | '/safety'
     | '/walk'
+    | '/welcome'
     | '/why'
     | '/about/theology'
     | '/topic/$slug'
@@ -224,6 +235,7 @@ export interface FileRouteTypes {
     | '/references'
     | '/safety'
     | '/walk'
+    | '/welcome'
     | '/why'
     | '/about_/theology'
     | '/topic/$slug'
@@ -244,6 +256,7 @@ export interface RootRouteChildren {
   ReferencesRoute: typeof ReferencesRoute
   SafetyRoute: typeof SafetyRoute
   WalkRoute: typeof WalkRoute
+  WelcomeRoute: typeof WelcomeRoute
   WhyRoute: typeof WhyRoute
   AboutTheologyRoute: typeof AboutTheologyRoute
   TopicSlugRoute: typeof TopicSlugRoute
@@ -337,6 +350,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WalkRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/welcome': {
+      id: '/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof WelcomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/why': {
       id: '/why'
       path: '/why'
@@ -388,6 +408,7 @@ const rootRouteChildren: RootRouteChildren = {
   ReferencesRoute: ReferencesRoute,
   SafetyRoute: SafetyRoute,
   WalkRoute: WalkRoute,
+  WelcomeRoute: WelcomeRoute,
   WhyRoute: WhyRoute,
   AboutTheologyRoute: AboutTheologyRoute,
   TopicSlugRoute: TopicSlugRoute,

@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { AppShell } from "@/components/app/AppShell";
-import { APP_DESCRIPTION, APP_NAME, INSTALL_LABEL, RESEARCH_LINK, MESSAGE_GUIDE, NEED_MORE_TITLE, WALK_TITLE, REFERENCES_HEADING, THEOLOGY_CARD_TEXT } from "@/lib/brand";
+import { APP_DESCRIPTION, APP_NAME, INSTALL_LABEL, RESEARCH_LINK, MESSAGE_GUIDE, NEED_MORE_TITLE, WALK_TITLE, REFERENCES_HEADING, THEOLOGY_CARD_TEXT, WELCOME_REPLAY } from "@/lib/brand";
+import { clearWelcome } from "@/lib/welcome";
 import { InstallHint } from "@/components/app/InstallHint";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -44,6 +45,7 @@ function AboutPage() {
           <Link to="/install" className="inline-flex min-h-12 items-center underline underline-offset-4">{INSTALL_LABEL}</Link>
           <Link to="/about" hash="wellbeing" className="inline-flex min-h-12 items-center underline underline-offset-4">{RESEARCH_LINK}</Link>
           <Link to="/references" className="inline-flex min-h-12 items-center underline underline-offset-4">{REFERENCES_HEADING}</Link>
+          <Link to="/welcome" search={{ s: "welcome" }} onClick={clearWelcome} className="inline-flex min-h-12 items-center text-sm text-muted-foreground underline underline-offset-4">{WELCOME_REPLAY}</Link>
         </nav>
         <InstallHint />
         <section className="space-y-5">

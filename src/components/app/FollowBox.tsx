@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { sanitizeNote } from "@/lib/acknowledge";
 import type { LensKey } from "@/lib/acknowledge";
-import { AGE_ACCEPTED_KEY, FOLLOW_NONE, FOLLOW_OTHER_IDEAS, FOLLOW_PLACEHOLDER, FOLLOW_SEND, QUESTION_CRISIS_TEXT, QUESTION_FINDING, followBanner, followUnderstood, relateHeading } from "@/lib/brand";
+import { FOLLOW_NONE, FOLLOW_OTHER_IDEAS, FOLLOW_PLACEHOLDER, FOLLOW_SEND, QUESTION_CRISIS_TEXT, QUESTION_FINDING, followBanner, followUnderstood, relateHeading } from "@/lib/brand";
 import { checkFollowReply, FOLLOW_CHIP_MS, FOLLOW_COLLAPSED_PATHS, FOLLOW_HIDDEN_PATHS, FOLLOW_MAX_CHARS, followLabel, followQuote, ruleIntent, type FollowAction, type FollowReply } from "@/lib/follow-along";
 import { route_follow } from "@/lib/follow-along.functions";
 import { clearFollowChip, getFollowTarget, readFollowChip, setFollowBanner, setFollowChip, takeFollowBanner, type FollowBannerData } from "@/lib/follow-target";
@@ -16,6 +16,7 @@ import { markIdeasFresh, saveIdeas, type IdeasResult } from "@/lib/ideas-session
 import { sanitizeMatches, sanitizeSayings } from "@/lib/match-topics";
 import { match_topics } from "@/lib/match-topics.functions";
 import { canSend, hasCrisisPhrase } from "@/lib/question-match";
+import { FOLLOW_INPUT_ID, markWelcomeDone, readAdult, welcomeCommand, WELCOME_EVENT } from "@/lib/welcome";
 
 const BAR_HEIGHT_VAR = "--follow-bar";
 
@@ -24,7 +25,10 @@ export function FollowBox({ hidden = false }: { hidden?: boolean }) {
   // Read after the page is live: the 18 or older answer exists only on the device.
   const [adult, setAdult] = useState(false);
   useEffect(() => {
-    try { setAdult(localStorage.getItem(AGE_ACCEPTED_KEY) === "true"); } catch { setAdult(false); }
+    const read = () => setAdult(readAdult());
+    read();
+    window.addEventListener(WELCOME_EVENT, read);
+    return () => window.removeEventListener(WELCOME_EVENT, read);
   }, []);
   if (hidden || !adult || FOLLOW_HIDDEN_PATHS.includes(pathname)) return null;
   return <FollowBar key={pathname} pathname={pathname} collapsed={FOLLOW_COLLAPSED_PATHS.includes(pathname)} />;
@@ -126,6 +130,11 @@ function FollowBar({ pathname, collapsed }: { pathname: string; collapsed: boole
     // Safety first, on the device. Nothing is sent for such a line.
     if (hasCrisisPhrase(line)) { setCrisis(true); return; }
     setCrisis(false);
+    // The welcome screens take two plain commands, and send anything else to the sorter as a new question.
+    const welcome = pathname === "/welcome";
+    const command = welcome ? welcomeCommand(line) : null;
+    if (command === "home") { setText(""); markWelcomeDone(); await navigate({ to: "/" }); return; }
+    if (command === "sources") { setText(""); await navigate({ to: "/references" }); return; }
     const intents = getFollowTarget()?.intents ?? [];
     const rule = ruleIntent(line);
     if (rule && intents.includes(rule.intent)) { perform(rule.intent, rule.lens); return; }
@@ -134,6 +143,7 @@ function FollowBar({ pathname, collapsed }: { pathname: string; collapsed: boole
     sending.current = true;
     setBusy(true);
     try {
+      if (welcome) { await different(line); return; }
       const raw: unknown = await route({ data: { text: line, topic_number: getFollowTarget()?.topicNumber ?? null, intents } }).catch(() => null);
       const reply: FollowReply = checkFollowReply(raw, intents, getFollowTarget()?.topicNumber ?? null);
       if (reply.capped || reply.intent === "none") setNone(true);
@@ -174,7 +184,7 @@ function FollowBar({ pathname, collapsed }: { pathname: string; collapsed: boole
       {chip && <p role="status" data-testid="follow-chip"
         className="follow-chip-fade inline-flex w-fit rounded-full border border-border px-3 py-1 text-sm text-muted-foreground">{chip}</p>}
       <div className="flex items-center gap-2">
-        <input ref={input} type="text" value={text} maxLength={FOLLOW_MAX_CHARS} enterKeyHint="send" autoComplete="off"
+        <input ref={input} id={FOLLOW_INPUT_ID} type="text" value={text} maxLength={FOLLOW_MAX_CHARS} enterKeyHint="send" autoComplete="off"
           autoFocus={collapsed} aria-label={FOLLOW_PLACEHOLDER} placeholder={FOLLOW_PLACEHOLDER}
           onChange={(event) => setText(event.target.value)}
           onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); void send(); } }}

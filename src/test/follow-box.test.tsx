@@ -22,6 +22,7 @@ import { AGE_ACCEPTED_KEY, FOLLOW_PRIVACY, QUESTION_CRISIS_TEXT } from "@/lib/br
 import { PRIVACY_SECTIONS } from "@/content/privacy";
 import { resetFollowMemory, useFollowTarget } from "@/lib/follow-target";
 import { IDEAS_SESSION_KEY } from "@/lib/ideas-session";
+import { confirmAdult, resetWelcomeMemory, WELCOME_DONE_KEY } from "@/lib/welcome";
 
 const acted = vi.fn();
 const related = vi.fn();
@@ -54,7 +55,7 @@ beforeEach(() => {
   });
   mocks.route.mockResolvedValue({ intent: "none" });
 });
-afterEach(() => { cleanup(); localStorage.clear(); vi.useRealTimers(); });
+afterEach(() => { cleanup(); localStorage.clear(); resetWelcomeMemory(); vi.useRealTimers(); });
 
 describe("Where the follow along box shows", () => {
   it.each(["/about", "/topic/topic-09", "/ideas", "/examples", "/why", "/walk", "/topic/topic-09/more/1"])("is pinned to the foot of %s with a send button of at least 44px", (path) => {
@@ -333,6 +334,62 @@ describe("What the follow along box does with a line", () => {
     expect(mocks.from.mock.calls.map(([table]) => table)).toEqual(["library_pages"]);
     expect(setLocal).not.toHaveBeenCalled();
     setLocal.mockRestore();
+  });
+});
+
+describe("The follow along box on the welcome screens", () => {
+  it("shows on the welcome flow once the enter link was tapped, and not before", () => {
+    show("/welcome");
+    expect(screen.getByTestId("follow-box").className).toContain("fixed");
+    cleanup();
+    localStorage.clear();
+    resetWelcomeMemory();
+    show("/welcome");
+    expect(screen.queryByTestId("follow-box")).toBeNull();
+    act(() => confirmAdult());
+    expect(screen.getByTestId("follow-box")).toBeInTheDocument();
+  });
+
+  it.each(["skip", "Skip this."])("goes to the home for %s, marks the welcome as seen and makes no call", async (line) => {
+    show("/welcome");
+    await send(line);
+    expect(mocks.navigate).toHaveBeenCalledWith({ to: "/" });
+    expect(localStorage.getItem(WELCOME_DONE_KEY)).toBe("done");
+    expect(mocks.route).not.toHaveBeenCalled();
+    expect(mocks.sort).not.toHaveBeenCalled();
+  });
+
+  it("goes to the sources page for sources with no call", async () => {
+    show("/welcome");
+    await send("sources");
+    expect(mocks.navigate).toHaveBeenCalledWith({ to: "/references" });
+    expect(localStorage.getItem(WELCOME_DONE_KEY)).toBeNull();
+    expect(mocks.route).not.toHaveBeenCalled();
+    expect(mocks.sort).not.toHaveBeenCalled();
+  });
+
+  it("does not treat skip as a command away from the welcome screens", async () => {
+    show("/about");
+    await send("skip");
+    expect(mocks.navigate).not.toHaveBeenCalledWith({ to: "/" });
+    expect(localStorage.getItem(WELCOME_DONE_KEY)).toBeNull();
+  });
+
+  it("sends a typed question straight to the sorter as a different question", async () => {
+    mocks.sort.mockResolvedValue(sorted([4]));
+    show("/welcome");
+    await send("why do old habits keep pulling at a person");
+    expect(mocks.route).not.toHaveBeenCalled();
+    expect(mocks.sort).toHaveBeenCalledWith({ data: { text: "why do old habits keep pulling at a person" } });
+    await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith({ to: "/topic/$slug", params: { slug: "topic-04" } }));
+  });
+
+  it("still shows crisis help first on the welcome screens", async () => {
+    show("/welcome");
+    await send("i want to kill myself");
+    expect(screen.getByText(QUESTION_CRISIS_TEXT)).toBeInTheDocument();
+    expect(mocks.sort).not.toHaveBeenCalled();
+    expect(mocks.navigate).not.toHaveBeenCalled();
   });
 });
 

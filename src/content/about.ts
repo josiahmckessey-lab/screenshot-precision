@@ -1,16 +1,9 @@
-import { APP_NAME, WELCOME_QUOTE } from "@/lib/brand";
+import { APP_NAME } from "@/lib/brand";
 
 export const WELCOME_HEADING = APP_NAME;
 export const WELCOME_INVITATION = "Nothing here is graded.";
 export const WELCOME_TOPICS_LABEL = "browse the topics";
 export const WELCOME_WALK_LABEL = "walk the whole path";
-export const INTRO_LINES = [
-  "Come in.",
-  "Welcome to The Gift",
-  WELCOME_QUOTE,
-  "A person is one whole creature, not a pile of separate parts.",
-  "Change happens in the whole of a person, one small choice at a time.",
-] as const;
 export const WELCOME_TEXT_START = "This library begins in one place. A person is made to be whole, with every part of life held together as one identity, and that wholeness starts with love. This library does not try to answer everything in life. It begins here, and a question usually reads differently once it is held from this starting point. Begin with a question on the Ask page, ";
 export const WELCOME_TEXT_JOIN = ", or ";
 export const WELCOME_TEXT = `${WELCOME_TEXT_START}${WELCOME_WALK_LABEL}${WELCOME_TEXT_JOIN}${WELCOME_TOPICS_LABEL}.`;

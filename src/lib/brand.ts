@@ -11,9 +11,6 @@ export const RESEARCH_NOTICE = "The Gift is a wellbeing library for personal gro
 export const CRISIS_TEXT =
   "For someone in danger, call or text 988 (Suicide and Crisis Lifeline). For immediate danger, call 911.";
 
-export const AGE_TEXT = "This library is for adults, 18 and older.";
-export const AGE_LABEL = "18 or older";
-export const AGE_STOP = "This library is only for adults, 18 and older.";
 export const AGE_ACCEPTED_KEY = "daybreak-adult-v1";
 export const LAMP_LABEL = "A lamp glowing on a shelf in a dark room";
 export const HOME_GUIDE_TEXT = "Josiah, a guide, keeps this library. Messages are read in time, and a reply may take a few days.";
@@ -255,3 +252,36 @@ export const REFERENCES_LABELS_NOTE = "Established means strong, repeated resear
 export const REFERENCES_FOOTER_LABEL = "Sources";
 export const REFERENCES_TOPIC_LINK = "Every source for this topic";
 export const THEOLOGY_CARD_TEXT = "The faith underneath this library's model, laid out in the open. Nothing on that page is required.";
+
+// WELCOME: the opening flow before the home. Supplied word for word by the owner, so its own words stand.
+export const WELCOME_HEADING_TEXT = "Welcome.";
+export const WELCOME_ENTER = "Would you like to enter?";
+export const WELCOME_AGE_LINE = "By entering, you confirm you are 18 or older.";
+export const WELCOME_INVITE_TEXT = "We would like to help you on your journey through the human experience.";
+export const WELCOME_INVITE_QUESTION = "Are you still interested?";
+export const WELCOME_YES = "Yes";
+export const WELCOME_NO = "No";
+export const WELCOME_NEXT = "Next";
+export const WELCOME_YES1_TEXT = ["I'm glad you've invited us to help.", "What we would like to do now is introduce you to questions. The first question is: why questions?"] as const;
+export const WELCOME_YES1_BUTTON = "Begin with why questions";
+export const WELCOME_SKIP = "Skip this. We strongly recommend the questions.";
+export const WELCOME_YES2_TITLE = "This is why questions matter";
+export const WELCOME_YES2_TEXT = "Socrates walked the market in Athens asking people what they meant by the words they used every day. Plato wrote those conversations down, and most of his books are questions put to real people. In the Bible, David looked up at the night sky and asked, 'What is man, that you are mindful of him?'";
+export const WELCOME_YES3_TITLE = "Why start with questions?";
+export const WELCOME_YES3_TEXT = "Because, to the best of our knowledge, every person in the history of humanity has asked questions to get further. You probably ask them without noticing. Should I open Instagram, or another app? Should I answer this now, or later? A question is how a thought starts moving.";
+export const WELCOME_YES4_TITLE = "Now it is your turn";
+export const WELCOME_YES4_TEXT = "What is one thing you have been wondering about lately? It can be big or small. Type it in the box below.";
+export const WELCOME_LOOK_FIRST = "Or look around first";
+export const WELCOME_NO1_TEXT = ["That is okay. Then we suggest curiosity instead.", "Curiosity does not ask you to have a problem. It only asks for an open mind. You may not need help. You might still enjoy looking closer.", "Would you like to be curious about the human experience?"] as const;
+export const WELCOME_BE_CURIOUS = "Yes, I will be curious";
+export const WELCOME_NOT_YET = "Not yet";
+export const WELCOME_SOFT_TEXT = "That is fine. The door stays open.";
+export const WELCOME_LOOK_AROUND = "Look around";
+export const WELCOME_NO2_TITLE = "What curiosity looks like";
+export const WELCOME_NO2_TEXT = "A child turns a clock over to see what is inside. You notice that a song from years ago still gives you a feeling. You watch two people argue and wonder what each of them is trying to protect. Nobody said they needed help. They just looked closer.";
+export const WELCOME_NO3_TITLE = "You do not have to ask";
+export const WELCOME_NO3_TEXT = "You can be curious without asking a single question out loud. Though if you look closely, curiosity is a question that has not been spoken yet.";
+export const WELCOME_NO4_TITLE = "Pick one that catches you";
+export const WELCOME_NO4_TEXT = "Each one opens a single picture, then a way to look closer.";
+export const WELCOME_TYPE_BELOW = "Or type what you are wondering in the box below.";
+export const WELCOME_REPLAY = "Replay the welcome";

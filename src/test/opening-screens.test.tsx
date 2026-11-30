@@ -1,7 +1,6 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
-import { AGE_LABEL, AGE_STOP, QUESTION_CRISIS_TEXT } from "@/lib/brand";
 
 const router = vi.hoisted(() => ({ pathname: "/" }));
 vi.mock("@tanstack/react-router", () => ({
@@ -11,7 +10,6 @@ vi.mock("@tanstack/react-router", () => ({
 vi.mock("@/components/app/BackButton", () => ({ BackButton: () => null }));
 
 import { AppShell } from "@/components/app/AppShell";
-import { AgeScreen } from "@/components/app/AgeScreen";
 
 afterEach(() => { cleanup(); router.pathname = "/"; localStorage.clear(); });
 
@@ -41,35 +39,23 @@ describe("Opening screens stay calm", () => {
     expect(within(header).queryByRole("link")).toBeNull();
   });
 
-  it("age screen has no footer and no Crisis help button", () => {
-    render(<AppShell hideBack hideFooter><AgeScreen onContinue={() => {}} /></AppShell>);
+  it("the blank screen shown before the welcome has no footer, Crisis help or Home button", () => {
+    router.pathname = "/about";
+    render(<AppShell hideBack hideFooter hideHome>{null}</AppShell>);
     expect(screen.queryByRole("contentinfo")).toBeNull();
     expect(screen.queryByRole("button", { name: "Crisis help" })).toBeNull();
-    expect(screen.queryByRole("link", { name: "About" })).toBeNull();
-  });
-
-  it("age screen shows no Home button, even away from the home address", () => {
-    router.pathname = "/about";
-    render(<AppShell hideBack hideFooter hideHome><AgeScreen onContinue={() => {}} /></AppShell>);
     expect(screen.queryByRole("link", { name: "Back to home" })).toBeNull();
-    expect(screen.getByRole("banner").textContent).toBe("");
   });
 
-  it("crisis panel appears under the stop message only after continuing unchecked", () => {
-    const go = vi.fn();
-    render(<AgeScreen onContinue={go} />);
-    expect(screen.queryByText(QUESTION_CRISIS_TEXT)).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    const stop = screen.getByText(AGE_STOP);
-    const panel = screen.getByRole("region", { name: "Crisis help" });
-    expect(within(panel).getByText(QUESTION_CRISIS_TEXT)).toBeTruthy();
-    expect(stop.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(go).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("checkbox", { name: AGE_LABEL }));
-    expect(screen.queryByText(QUESTION_CRISIS_TEXT)).toBeNull();
+  it("the first welcome screen keeps Crisis help in the footer without the other footer links", () => {
+    router.pathname = "/welcome";
+    render(<AppShell hideBack hideHome crisisOnly><p>Welcome</p></AppShell>);
+    expect(within(screen.getByRole("contentinfo")).getByRole("button", { name: "Crisis help" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "About" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Back to home" })).toBeNull();
   });
 
-  it.each(["/", "/topic/topic-10", "/ask", "/topic/topic-10/more/1"])("%s has Crisis help once, in the footer", (path) => {
+  it.each(["/", "/welcome", "/topic/topic-10", "/ask", "/topic/topic-10/more/1"])("%s has Crisis help once, in the footer", (path) => {
     router.pathname = path;
     render(<AppShell><p>Page</p></AppShell>);
     expect(screen.getAllByRole("button", { name: "Crisis help" })).toHaveLength(1);
