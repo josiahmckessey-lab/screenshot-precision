@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 
@@ -11,10 +11,10 @@ vi.mock("@/components/app/QuestionBox", () => ({ QuestionBox: ({ variant }: { va
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: mocks.from } }));
 
 import { WelcomeFlow } from "@/components/app/WelcomeFlow";
-import { AGE_ACCEPTED_KEY, WELCOME_AGE_LINE, WELCOME_REPLAY, WELCOME_SKIP, WELCOME_YES4_HELP, WELCOME_YES4_TEXT } from "@/lib/brand";
+import { AGE_ACCEPTED_KEY, WELCOME_AGE_LINE, WELCOME_REPLAY, WELCOME_BEGIN, WELCOME_NO4_TEXT, WELCOME_SKIP, WELCOME_YES4_TEXT } from "@/lib/brand";
 import {
   clearWelcome, markWelcomeDone, needsWelcome, pastWelcome, readAdult, resetWelcomeMemory, validateWelcomeSearch, welcomeCommand, welcomeDone,
-  WELCOME_BACK, WELCOME_BOX_STEPS, WELCOME_DONE_KEY, WELCOME_STEPS, type WelcomeStep,
+  WELCOME_BACK, WELCOME_DONE_KEY, WELCOME_STEPS, type WelcomeStep,
 } from "@/lib/welcome";
 
 const link = (name: string) => screen.getByRole("link", { name });
@@ -72,36 +72,31 @@ describe("The welcome flow", () => {
     expect(screen.queryByRole("link", { name: "Next" })).toBeNull();
   });
 
-  it("shows the help line and the question box in the page on the last yes step, with no focus taken", () => {
-    expect(WELCOME_YES4_TEXT).toBe("What is one thing you have been wondering about lately? It can be big or small.");
-    show("yes4");
-    const text = screen.getByText(WELCOME_YES4_TEXT);
-    const help = screen.getByText(WELCOME_YES4_HELP);
-    const box = screen.getByTestId("question-box");
-    expect(help.textContent).toBe("You can ask about anything people live through: habits, feelings, relationships, change, meaning, faith. If you do not know where to start, finish a sentence or tap one of these.");
-    expect(box).toHaveAttribute("data-variant", "ask");
-    expect(text.compareDocumentPosition(help) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(help.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(box.compareDocumentPosition(link("Or look around first")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(document.activeElement).toBe(document.body);
-  });
+  it.each([["yes4", "Here is one question many people carry. Tell us if it sounds like you."], ["no4", "Here is something to be curious about. Tell us if it sounds familiar."]] as const)(
+    "ends the %s path on Begin, which marks the welcome as seen and goes to the first card on the home", (step, text) => {
+      expect(step === "yes4" ? WELCOME_YES4_TEXT : WELCOME_NO4_TEXT).toBe(text);
+      expect(WELCOME_BEGIN).toBe("Begin");
+      show(step);
+      expect(screen.getByText(text)).toBeInTheDocument();
+      const begin = link("Begin");
+      expect(begin).toHaveAttribute("href", "/");
+      expect(begin.compareDocumentPosition(link("Or look around first")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(welcomeDone()).toBe(false);
+      fireEvent.click(begin);
+      expect(localStorage.getItem(WELCOME_DONE_KEY)).toBe("done");
+      expect(mocks.from).not.toHaveBeenCalled();
+    });
 
-  it("keeps the question box in the page to the two last steps", () => {
-    expect(WELCOME_BOX_STEPS).toEqual(["yes4", "no4"]);
+  it("holds no question box and no picture openers on any step", () => {
     for (const step of WELCOME_STEPS) {
       show(step);
-      expect(screen.queryAllByTestId("question-box")).toHaveLength(WELCOME_BOX_STEPS.includes(step) ? 1 : 0);
+      expect(screen.queryAllByTestId("question-box")).toHaveLength(0);
+      expect(screen.queryAllByTestId("welcome-opener")).toHaveLength(0);
       cleanup();
     }
   });
 
-  it("goes through the no steps in order and ends on the picture openers", async () => {
-    mocks.rows = [
-      { slug: "topic-01", topic_number: 1, home_line: "First line" }, { slug: "topic-02", topic_number: 2, home_line: null },
-      { slug: "topic-03", topic_number: 3, home_line: "Third line" }, { slug: "topic-04", topic_number: 4, home_line: " " },
-      { slug: "topic-05", topic_number: 5, home_line: "Fifth line" }, { slug: "topic-06", topic_number: 6, home_line: "Sixth line" },
-      { slug: "topic-07", topic_number: 7, home_line: "Seventh line" },
-    ];
+  it("goes through the no steps in order", () => {
     show("no1");
     expect(link("Yes, I will be curious")).toHaveAttribute("href", "/welcome?s=no2");
     expect(link("Not yet")).toHaveAttribute("href", "/welcome?s=no_soft");
@@ -111,17 +106,9 @@ describe("The welcome flow", () => {
     cleanup(); show("no3");
     expect(link("Next")).toHaveAttribute("href", "/welcome?s=no4");
     cleanup(); show("no4");
-    await waitFor(() => expect(screen.getAllByTestId("welcome-opener")).toHaveLength(4));
-    expect(screen.getAllByTestId("welcome-opener").map((item) => item.getAttribute("href"))).toEqual(["/topic/topic-01", "/topic/topic-03", "/topic/topic-05", "/topic/topic-06"]);
+    expect(screen.getByRole("heading", { name: "Pick one that catches you" })).toBeInTheDocument();
     expect(link("Or look around first")).toHaveAttribute("href", "/examples");
-    const openers = screen.getAllByTestId("welcome-opener");
-    const own = screen.getByRole("heading", { name: "Or put your own in words" });
-    const box = screen.getByTestId("question-box");
-    expect(box).toHaveAttribute("data-variant", "ask");
-    expect(openers[3]!.compareDocumentPosition(own) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(own.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(box.compareDocumentPosition(link("Or look around first")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /box below/ })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Next" })).toBeNull();
   });
 
   it("reaches the home from Not yet and remembers the welcome was seen", () => {

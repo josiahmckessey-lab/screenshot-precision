@@ -17,8 +17,8 @@ export type FollowInput = { text: string; topic_number: number | null; intents: 
 export const FOLLOW_MAX_CHARS = 400;
 export const FOLLOW_QUOTE_CHARS = 200;
 export const FOLLOW_CHIP_MS = 6000;
-// Never on the opening screens, home, the Ask page or the install page.
-export const FOLLOW_HIDDEN_PATHS: readonly string[] = ["/", "/ask", "/install"];
+// Never before the 18 or older answer, on the Ask page or on the install page.
+export const FOLLOW_HIDDEN_PATHS: readonly string[] = ["/ask", "/install"];
 // One quiet line at the very foot of these pages, so the bar never sits over help text.
 export const FOLLOW_COLLAPSED_PATHS: readonly string[] = ["/safety", "/privacy", "/guide"];
 

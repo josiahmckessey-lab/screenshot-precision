@@ -65,7 +65,13 @@ describe("Where the follow along box shows", () => {
     expect(screen.getByRole("button", { name: "Send" }).className).toContain("size-11");
   });
 
-  it.each(["/", "/ask", "/install"])("does not show on %s", (path) => {
+  it("shows on the home, where the question cards point to it", () => {
+    show("/");
+    expect(screen.getByTestId("follow-box").className).toContain("fixed");
+    expect(document.getElementById("follow-input")).toBeInTheDocument();
+  });
+
+  it.each(["/ask", "/install"])("does not show on %s", (path) => {
     show(path);
     expect(screen.queryByTestId("follow-box")).toBeNull();
     expect(screen.queryByTestId("follow-collapsed")).toBeNull();

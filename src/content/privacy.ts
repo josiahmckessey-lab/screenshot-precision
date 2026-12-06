@@ -1,4 +1,4 @@
-import { AI_NOTE_PRIVACY, AI_ROLE_TEXT, FOLLOW_PRIVACY, KEPT_PRIVACY, RELATE_PRIVACY, SCENE_PRIVACY, WALK_PRIVACY } from "@/lib/brand";
+import { AI_NOTE_PRIVACY, AI_ROLE_TEXT, FOLLOW_PRIVACY, KEPT_PRIVACY, PATH_PRIVACY, RELATE_PRIVACY, SCENE_PRIVACY, WALK_PRIVACY } from "@/lib/brand";
 
 export const PRIVACY_SECTIONS = [
   {
@@ -7,7 +7,7 @@ export const PRIVACY_SECTIONS = [
   },
   {
     lead: "What is saved.",
-    body: "A question typed in the question box is saved with the date and the topic page it was typed on. A message sent to a guide is saved with the date, and with an email address only if one is offered for a reply. These are read by one person, later, not right away, to answer and to improve the library.",
+    body: `A question typed in the question box is saved with the date and the topic page it was typed on. A message sent to a guide is saved with the date, and with an email address only if one is offered for a reply. These are read by one person, later, not right away, to answer and to improve the library. ${PATH_PRIVACY}`,
   },
   {
     lead: "What is never asked for.",

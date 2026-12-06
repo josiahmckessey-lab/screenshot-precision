@@ -1,10 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 
 import { AppShell } from "@/components/app/AppShell";
 import { KeptCheckBack } from "@/components/app/KeptCheckBack";
 import { LampIllustration } from "@/components/app/LampIllustration";
+import { QuestionPath } from "@/components/app/QuestionPath";
+import { supabase } from "@/integrations/supabase/client";
+import type { PathHook } from "@/lib/path";
 import { ArrowRight } from "lucide-react";
-import { APP_DESCRIPTION, APP_PREVIEW_TITLE, HOME_DOOR_ASK_LINE, HOME_DOOR_ASK_TITLE, HOME_DOOR_EXPLORE_LINE, HOME_DOOR_EXPLORE_TITLE, HOME_DOOR_WHY_LINE, HOME_DOOR_WHY_TITLE, WELCOME_REPLAY } from "@/lib/brand";
+import { APP_DESCRIPTION, APP_NAME, APP_PREVIEW_TITLE, HOME_DOOR_ASK_LINE, HOME_DOOR_ASK_TITLE, HOME_DOOR_EXPLORE_LINE, HOME_DOOR_EXPLORE_TITLE, HOME_DOOR_WHY_LINE, HOME_DOOR_WHY_TITLE, WELCOME_REPLAY } from "@/lib/brand";
 import { clearWelcome } from "@/lib/welcome";
 import { WELCOME_HEADING, WELCOME_INVITATION } from "@/content/about";
 
@@ -28,10 +32,47 @@ const DOORS = [
   { to: "/why", title: HOME_DOOR_WHY_TITLE, line: HOME_DOOR_WHY_LINE },
 ] as const;
 
+const REPLAY = "inline-flex min-h-12 items-center self-center text-sm text-muted-foreground underline underline-offset-4";
+
+/** Active question cards, or null when the table cannot be read or holds none. */
+async function loadHooks(): Promise<PathHook[] | null> {
+  try {
+    const { data, error } = await supabase.from("library_hooks").select("topic_number,scene,ask,your_question").eq("status", "active");
+    if (error || !Array.isArray(data)) return null;
+    const rows = data.filter((row) => row.scene?.trim() && row.ask?.trim() && row.your_question?.trim());
+    return rows.length > 0 ? rows : null;
+  } catch { return null; }
+}
+
 function Home() {
+  // "loading" until the cards are read; null means the three doors show instead.
+  const [hooks, setHooks] = useState<PathHook[] | null | "loading">("loading");
+  useEffect(() => {
+    let live = true;
+    void loadHooks().then((rows) => { if (live) setHooks(rows); });
+    return () => { live = false; };
+  }, []);
+  const replay = <Link to="/welcome" search={{ s: "welcome" }} onClick={clearWelcome} className={REPLAY}>{WELCOME_REPLAY}</Link>;
+
+  if (hooks !== null) return (
+    <AppShell>
+      <section className="fade-up flex flex-col gap-6 pb-4">
+        <h1 className="sr-only">{APP_NAME}</h1>
+        {hooks === "loading"
+          ? <div data-testid="path-card" className="flex min-h-[26rem] flex-col gap-5 rounded-3xl border bg-card p-6 text-card-foreground">
+              <div className="mx-auto w-full max-w-[140px]"><LampIllustration /></div>
+              <p className="text-center text-sm text-muted-foreground">{WELCOME_INVITATION}</p>
+            </div>
+          : <QuestionPath hooks={hooks} />}
+        <KeptCheckBack />
+        {replay}
+      </section>
+    </AppShell>
+  );
+
   return (
     <AppShell>
-      <section className="fade-up flex flex-col gap-6 py-8">
+      <section data-testid="home-doors" className="fade-up flex flex-col gap-6 py-8">
         <div className="mx-auto w-full max-w-[240px]"><LampIllustration /></div>
         <h1 className="text-center text-4xl leading-tight">{WELCOME_HEADING}</h1>
         <p className="text-center font-display text-lg leading-relaxed text-primary">{WELCOME_INVITATION}</p>
@@ -48,7 +89,7 @@ function Home() {
             </Link>
           ))}
         </nav>
-        <Link to="/welcome" search={{ s: "welcome" }} onClick={clearWelcome} className="inline-flex min-h-12 items-center self-center text-sm text-muted-foreground underline underline-offset-4">{WELCOME_REPLAY}</Link>
+        {replay}
       </section>
     </AppShell>
   );

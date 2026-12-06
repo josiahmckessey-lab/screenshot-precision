@@ -13,10 +13,19 @@ vi.mock("@/components/app/QuestionBox", () => ({ QuestionBox: () => <div data-te
 const kept = vi.hoisted(() => ({ load: vi.fn() }));
 vi.mock("@/lib/match-topics.functions", async (original) => ({ ...(await original<typeof import("@/lib/match-topics.functions")>()), getKeptTopic: kept.load }));
 vi.mock("streamdown", () => ({ Streamdown: ({ children }: { children: ReactNode }) => <div>{children}</div> }));
+// The question cards are read from library_hooks; an error there means the three doors show.
+const cards = vi.hoisted(() => ({ rows: null as null | { topic_number: number; scene: string; ask: string; your_question: string }[], rpc: vi.fn() }));
+vi.mock("@/lib/next-doors.functions", () => ({ pick_next_doors: vi.fn(async () => ({ picked: [], ai: false })) }));
+vi.mock("@tanstack/react-start", async (original) => ({ ...(await original<typeof import("@tanstack/react-start")>()), useServerFn: (fn: unknown) => fn }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {
-  from: () => ({ select: () => ({ eq: () => ({ in: async () => ({ data: [], error: null }) }) }) }),
+  rpc: cards.rpc,
+  from: () => ({ select: () => ({ eq: () => {
+    const reply = Promise.resolve(cards.rows ? { data: cards.rows, error: null } : { data: null, error: { message: "cannot be read" } });
+    return Object.assign(reply, { in: async () => ({ data: [], error: null }) });
+  } }) }),
 } }));
-afterEach(() => { cleanup(); localStorage.clear(); kept.load.mockReset(); });
+const ROWS = [11, 17, 4].map((n) => ({ topic_number: n, scene: `Scene ${n}`, ask: `Ask ${n}?`, your_question: `Question ${n}?` }));
+afterEach(() => { cleanup(); localStorage.clear(); sessionStorage.clear(); kept.load.mockReset(); cards.rows = null; cards.rpc.mockReset(); });
 
 async function open(path: string) {
   routeTree.update({ component: Outlet });
@@ -28,9 +37,37 @@ async function open(path: string) {
 const flat = (text: string | null | undefined) => (text ?? "").replace(/\s+/g, " ");
 
 describe("Home and About welcome paragraph", () => {
-  it("shows three door cards on home and no question box, quote or long paragraph", async () => {
+  it("shows the question card on home with the lamp, the small line, the quiet links and the follow box", async () => {
+    cards.rows = ROWS;
+    localStorage.setItem("daybreak-adult-v1", "true");
+    localStorage.setItem(WELCOME_DONE_KEY, "done");
     await open("/");
-    const heading = await screen.findByRole("heading", { level: 1 });
+    const scene = await screen.findByTestId("path-scene");
+    expect(scene.textContent).toBe("Scene 11");
+    const card = screen.getByTestId("path-card");
+    const main = card.closest("main") ?? document.body;
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("The Gift");
+    expect(card.querySelector('svg[role="img"]')).toBeInTheDocument();
+    expect(card.textContent).toContain("Nothing here is graded.");
+    expect(screen.getByTestId("path-ask").textContent).toBe("Ask 11?");
+    expect(screen.queryByTestId("home-doors")).toBeNull();
+    expect(main.querySelector("textarea")).toBeNull();
+    expect(Array.from(screen.getByTestId("path-links").children).map((item) => item.textContent)).toEqual(["Skip this one", "Ask your own", "Explore questions", "Why am I here?"]);
+    const box = await screen.findByTestId("follow-box");
+    fireEvent.click(screen.getByRole("button", { name: "Ask your own" }));
+    expect(document.activeElement).toBe(box.querySelector("#follow-input"));
+    expect(screen.getByRole("link", { name: "Replay the welcome" })).toBeInTheDocument();
+    expect(screen.getByRole("contentinfo").querySelectorAll("button")).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "That is familiar" }));
+    expect(cards.rpc).toHaveBeenCalledTimes(1);
+    expect(cards.rpc).toHaveBeenCalledWith("record_tap", { _topic: 11, _choice: "familiar" });
+    expect(screen.getByTestId("path-your-question").textContent).toBe("Question 11?");
+  });
+
+  it("falls back to the three door cards on home when the question cards cannot be read", async () => {
+    await open("/");
+    await screen.findByTestId("home-doors");
+    const heading = screen.getByRole("heading", { level: 1 });
     const main = heading.closest("main") ?? document.body;
     expect(screen.queryByTestId("question-box")).toBeNull();
     expect(main.querySelector("textarea")).toBeNull();
@@ -58,7 +95,8 @@ describe("Home and About welcome paragraph", () => {
   it("has a quiet replay link under the doors that clears the welcome key", async () => {
     localStorage.setItem(WELCOME_DONE_KEY, "done");
     await open("/");
-    const replay = await screen.findByRole("link", { name: "Replay the welcome" });
+    await screen.findByTestId("home-doors");
+    const replay = screen.getByRole("link", { name: "Replay the welcome" });
     const nav = replay.closest("main")?.querySelector("nav");
     expect(nav).toBeTruthy();
     expect(nav!.contains(replay)).toBe(false);
@@ -109,9 +147,10 @@ describe("Home and About welcome paragraph", () => {
     expect(screen.getByRole("link", { name: "The Gift home" })).toBeInTheDocument();
   });
 
-  it("shows the app name heading and short invitation below the restored home lamp", async () => {
+  it("shows the app name heading and short invitation below the lamp on the doors home", async () => {
     await open("/");
-    const heading = await screen.findByRole("heading", { level: 1 });
+    await screen.findByTestId("home-doors");
+    const heading = screen.getByRole("heading", { level: 1 });
     expect(heading.textContent).toBe("The Gift");
     const main = heading.closest("main") ?? document.body;
     expect(flat(main.textContent)).not.toContain("Welcome to");

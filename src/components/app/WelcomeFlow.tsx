@@ -1,18 +1,15 @@
-import { useEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 
-import { QuestionBox } from "@/components/app/QuestionBox";
 import { Button } from "@/components/ui/button";
-import { supabase } from "@/integrations/supabase/client";
 import {
-  BACK_LABEL, WELCOME_AGE_LINE, WELCOME_BE_CURIOUS, WELCOME_ENTER, WELCOME_HEADING_TEXT, WELCOME_INVITE_QUESTION, WELCOME_INVITE_TEXT,
+  BACK_LABEL, WELCOME_AGE_LINE, WELCOME_BE_CURIOUS, WELCOME_BEGIN, WELCOME_ENTER, WELCOME_HEADING_TEXT, WELCOME_INVITE_QUESTION, WELCOME_INVITE_TEXT,
   WELCOME_LOOK_AROUND, WELCOME_LOOK_FIRST, WELCOME_NEXT, WELCOME_NO, WELCOME_NO1_TEXT, WELCOME_NO2_TEXT, WELCOME_NO2_TITLE, WELCOME_NO3_TEXT,
-  WELCOME_NO3_TITLE, WELCOME_NO4_OWN, WELCOME_NO4_TEXT, WELCOME_NO4_TITLE, WELCOME_NOT_YET, WELCOME_SKIP, WELCOME_SOFT_TEXT, WELCOME_YES,
-  WELCOME_YES1_BUTTON, WELCOME_YES1_TEXT, WELCOME_YES2_TEXT, WELCOME_YES2_TITLE, WELCOME_YES3_TEXT, WELCOME_YES3_TITLE, WELCOME_YES4_HELP, WELCOME_YES4_TEXT, WELCOME_YES4_TITLE,
+  WELCOME_NO3_TITLE, WELCOME_NO4_TEXT, WELCOME_NO4_TITLE, WELCOME_NOT_YET, WELCOME_SKIP, WELCOME_SOFT_TEXT, WELCOME_YES,
+  WELCOME_YES1_BUTTON, WELCOME_YES1_TEXT, WELCOME_YES2_TEXT, WELCOME_YES2_TITLE, WELCOME_YES3_TEXT, WELCOME_YES3_TITLE, WELCOME_YES4_TEXT, WELCOME_YES4_TITLE,
 } from "@/lib/brand";
 import { confirmAdult, markWelcomeDone, WELCOME_BACK, type WelcomeStep } from "@/lib/welcome";
 
-type Opener = { slug: string; line: string };
 const QUIET = "inline-flex min-h-11 items-center text-left text-base text-muted-foreground underline underline-offset-4";
 const BIG = "h-auto min-h-14 w-full whitespace-normal px-6 py-3 text-lg";
 
@@ -32,21 +29,10 @@ function Text({ title, lines }: { title?: string; lines: readonly string[] }) {
 export function WelcomeFlow({ step: asked, adult }: { step: WelcomeStep; adult: boolean | null }) {
   // Nothing past the first screen shows before the enter link is tapped.
   const step: WelcomeStep = adult ? asked : "welcome";
-  const [openers, setOpeners] = useState<Opener[]>([]);
-
-  useEffect(() => {
-    if (step !== "no4") return;
-    let live = true;
-    void supabase.from("library_pages").select("slug,topic_number,home_line").eq("status", "active").order("topic_number")
-      .then(({ data, error }) => {
-        if (!live || error || !data) return;
-        setOpeners(data.flatMap((row) => row.home_line?.trim() ? [{ slug: row.slug, line: row.home_line.trim() }] : []).slice(0, 4));
-      });
-    return () => { live = false; };
-  }, [step]);
-
   if (adult === null && asked !== "welcome") return null;
   const back = WELCOME_BACK[step];
+  // Both paths end at the first question card on the home.
+  const begin = <Button asChild variant="calm" size="xl" className={BIG}><Link to="/" onClick={markWelcomeDone}>{WELCOME_BEGIN}</Link></Button>;
   const explore = <Link to="/examples" className={QUIET}>{WELCOME_LOOK_FIRST}</Link>;
 
   return <section key={step} data-testid={`welcome-${step}`} className="page-enter flex flex-1 flex-col justify-center gap-8 py-8">
@@ -73,14 +59,7 @@ export function WelcomeFlow({ step: asked, adult }: { step: WelcomeStep; adult: 
     </>}
     {step === "yes2" && <><Text title={WELCOME_YES2_TITLE} lines={[WELCOME_YES2_TEXT]} /><Go to="yes3">{WELCOME_NEXT}</Go></>}
     {step === "yes3" && <><Text title={WELCOME_YES3_TITLE} lines={[WELCOME_YES3_TEXT]} /><Go to="yes4">{WELCOME_NEXT}</Go></>}
-    {step === "yes4" && <>
-      <div className="space-y-5">
-        <Text title={WELCOME_YES4_TITLE} lines={[WELCOME_YES4_TEXT]} />
-        <p data-testid="welcome-help" className="text-lg leading-relaxed text-muted-foreground">{WELCOME_YES4_HELP}</p>
-      </div>
-      <QuestionBox variant="ask" />
-      {explore}
-    </>}
+    {step === "yes4" && <><Text title={WELCOME_YES4_TITLE} lines={[WELCOME_YES4_TEXT]} />{begin}{explore}</>}
 
     {step === "no1" && <>
       <Text lines={WELCOME_NO1_TEXT} />
@@ -92,17 +71,6 @@ export function WelcomeFlow({ step: asked, adult }: { step: WelcomeStep; adult: 
     </>}
     {step === "no2" && <><Text title={WELCOME_NO2_TITLE} lines={[WELCOME_NO2_TEXT]} /><Go to="no3">{WELCOME_NEXT}</Go></>}
     {step === "no3" && <><Text title={WELCOME_NO3_TITLE} lines={[WELCOME_NO3_TEXT]} /><Go to="no4">{WELCOME_NEXT}</Go></>}
-    {step === "no4" && <>
-      <Text title={WELCOME_NO4_TITLE} lines={[WELCOME_NO4_TEXT]} />
-      {openers.length > 0 && <ul className="space-y-3">
-        {openers.map((opener) => <li key={opener.slug}>
-          <Link to="/topic/$slug" params={{ slug: opener.slug }} data-testid="welcome-opener"
-            className="block rounded-2xl border border-border bg-card p-4 text-lg leading-relaxed text-card-foreground">{opener.line}</Link>
-        </li>)}
-      </ul>}
-      <h2 className="font-display text-2xl leading-snug">{WELCOME_NO4_OWN}</h2>
-      <QuestionBox variant="ask" />
-      {explore}
-    </>}
+    {step === "no4" && <><Text title={WELCOME_NO4_TITLE} lines={[WELCOME_NO4_TEXT]} />{begin}{explore}</>}
   </section>;
 }
