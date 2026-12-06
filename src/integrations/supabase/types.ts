@@ -285,6 +285,7 @@ export type Database = {
       library_hooks: {
         Row: {
           ask: string
+          payoff: string | null
           scene: string
           status: string
           topic_number: number
@@ -294,6 +295,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           ask: string
+          payoff?: string | null
           scene: string
           status?: string
           topic_number: number
@@ -302,6 +304,7 @@ export type Database = {
         }
         Update: {
           ask?: string
+          payoff?: string | null
           scene?: string
           status?: string
           topic_number?: number
