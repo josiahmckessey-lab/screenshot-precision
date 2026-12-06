@@ -84,26 +84,26 @@ describe("Where the follow along box shows", () => {
     cleanup();
     localStorage.setItem(AGE_ACCEPTED_KEY, "true");
     mocks.pathname = "/about";
-    render(<AppShell hideBack hideFooter hideHome><p>Age screen</p></AppShell>);
+    render(<AppShell hideBack bare><p>Age screen</p></AppShell>);
     expect(screen.queryByTestId("follow-box")).toBeNull();
   });
 
-  it.each(["/privacy", "/safety", "/guide"])("is one quiet line below the footer on %s until tapped", (path) => {
+  it.each(["/privacy", "/safety", "/guide"])("is one quiet line below the page on %s until tapped", (path) => {
     show(path);
     expect(screen.queryByTestId("follow-box")).toBeNull();
     const line = screen.getByTestId("follow-collapsed");
     expect(line).toHaveTextContent("Ask, or say what you are looking for");
-    expect(screen.getByRole("contentinfo").compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole("main").compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     fireEvent.click(line);
     expect(screen.getByTestId("follow-box")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Send" })).toBeInTheDocument();
   });
 
-  it("leaves room at the foot of the page so the footer is never covered", () => {
+  it("leaves room at the foot of the page so its end is never covered", () => {
     const { container } = show("/about");
     expect(container.firstElementChild?.className).toContain("var(--follow-bar,0px)");
     expect(document.documentElement.style.getPropertyValue("--follow-bar")).toMatch(/px$/);
-    expect(within(screen.getByRole("contentinfo")).getByRole("button", { name: "Crisis help" })).toBeInTheDocument();
+    expect(within(screen.getByRole("banner")).getByRole("button", { name: "Need help now" })).toBeInTheDocument();
     cleanup();
     expect(document.documentElement.style.getPropertyValue("--follow-bar")).toBe("");
   });
@@ -370,7 +370,7 @@ describe("The follow along box on the welcome screens", () => {
     render(<AppShell hideFollow><p>Last step</p></AppShell>);
     expect(screen.queryByTestId("follow-box")).toBeNull();
     expect(screen.queryByTestId("follow-collapsed")).toBeNull();
-    expect(screen.getByRole("button", { name: "Crisis help" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Need help now" })).toBeInTheDocument();
   });
 
   it.each(["skip", "Skip this."])("goes to the home for %s, marks the welcome as seen and makes no call", async (line) => {

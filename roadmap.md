@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Question path as a conversation: typed thread per card with Yes or No counted as yes or no, payoff and the question underneath, Start over, the shorter three screen opening on both paths, and the How this works page in the menu.
+
+- [x] One menu: three bars button opening a side sheet with every page, a Need help now link in the top bar of every page, and the footer with its links and crisis button removed.
+
 - [x] Question path home: one stored card at a time with three tap choices counted by topic and day, the question line after familiar or maybe, a rest screen after five cards, session only sitting state, the door cards as fallback, the follow box on home, the welcome ending on Begin and the privacy sentence.
 
 - [x] Welcome flow at /welcome replacing the 18 or older screen and the old intro lines: enter link with the age line, invite, Yes and No paths, Not yet screen, picture openers, Back links, the follow along box with skip and sources commands, device only remembering and the About replay link.

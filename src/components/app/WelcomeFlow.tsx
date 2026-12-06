@@ -4,9 +4,8 @@ import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import {
   BACK_LABEL, WELCOME_AGE_LINE, WELCOME_BE_CURIOUS, WELCOME_BEGIN, WELCOME_ENTER, WELCOME_HEADING_TEXT, WELCOME_INVITE_QUESTION, WELCOME_INVITE_TEXT,
-  WELCOME_LOOK_AROUND, WELCOME_LOOK_FIRST, WELCOME_NEXT, WELCOME_NO, WELCOME_NO1_TEXT, WELCOME_NO2_TEXT, WELCOME_NO2_TITLE, WELCOME_NO3_TEXT,
-  WELCOME_NO3_TITLE, WELCOME_NO4_TEXT, WELCOME_NO4_TITLE, WELCOME_NOT_YET, WELCOME_SKIP, WELCOME_SOFT_TEXT, WELCOME_YES,
-  WELCOME_YES1_BUTTON, WELCOME_YES1_TEXT, WELCOME_YES2_TEXT, WELCOME_YES2_TITLE, WELCOME_YES3_TEXT, WELCOME_YES3_TITLE, WELCOME_YES4_TEXT, WELCOME_YES4_TITLE,
+  WELCOME_LOOK_AROUND, WELCOME_NO, WELCOME_NO1_TEXT, WELCOME_NO2_TEXT, WELCOME_NO2_TITLE, WELCOME_NOT_YET, WELCOME_SKIP, WELCOME_SOFT_TEXT, WELCOME_YES,
+  WELCOME_YES1_BUTTON, WELCOME_YES1_TEXT, WELCOME_YES2_TEXT, WELCOME_YES2_TITLE,
 } from "@/lib/brand";
 import { confirmAdult, markWelcomeDone, WELCOME_BACK, type WelcomeStep } from "@/lib/welcome";
 
@@ -33,7 +32,6 @@ export function WelcomeFlow({ step: asked, adult }: { step: WelcomeStep; adult: 
   const back = WELCOME_BACK[step];
   // Both paths end at the first question card on the home.
   const begin = <Button asChild variant="calm" size="xl" className={BIG}><Link to="/" onClick={markWelcomeDone}>{WELCOME_BEGIN}</Link></Button>;
-  const explore = <Link to="/examples" className={QUIET}>{WELCOME_LOOK_FIRST}</Link>;
 
   return <section key={step} data-testid={`welcome-${step}`} className="page-enter flex flex-1 flex-col justify-center gap-8 py-8">
     {back && <Link to="/welcome" search={{ s: back }} className={`${QUIET} self-start`}>{BACK_LABEL}</Link>}
@@ -57,9 +55,7 @@ export function WelcomeFlow({ step: asked, adult }: { step: WelcomeStep; adult: 
       <Go to="yes2">{WELCOME_YES1_BUTTON}</Go>
       <Link to="/" onClick={markWelcomeDone} className={`${QUIET} mt-6 self-center text-center`}>{WELCOME_SKIP}</Link>
     </>}
-    {step === "yes2" && <><Text title={WELCOME_YES2_TITLE} lines={[WELCOME_YES2_TEXT]} /><Go to="yes3">{WELCOME_NEXT}</Go></>}
-    {step === "yes3" && <><Text title={WELCOME_YES3_TITLE} lines={[WELCOME_YES3_TEXT]} /><Go to="yes4">{WELCOME_NEXT}</Go></>}
-    {step === "yes4" && <><Text title={WELCOME_YES4_TITLE} lines={[WELCOME_YES4_TEXT]} />{begin}{explore}</>}
+    {step === "yes2" && <><Text title={WELCOME_YES2_TITLE} lines={[WELCOME_YES2_TEXT]} />{begin}</>}
 
     {step === "no1" && <>
       <Text lines={WELCOME_NO1_TEXT} />
@@ -69,8 +65,6 @@ export function WelcomeFlow({ step: asked, adult }: { step: WelcomeStep; adult: 
       <Text lines={[WELCOME_SOFT_TEXT]} />
       <Button asChild variant="calm" size="xl" className={BIG}><Link to="/" onClick={markWelcomeDone}>{WELCOME_LOOK_AROUND}</Link></Button>
     </>}
-    {step === "no2" && <><Text title={WELCOME_NO2_TITLE} lines={[WELCOME_NO2_TEXT]} /><Go to="no3">{WELCOME_NEXT}</Go></>}
-    {step === "no3" && <><Text title={WELCOME_NO3_TITLE} lines={[WELCOME_NO3_TEXT]} /><Go to="no4">{WELCOME_NEXT}</Go></>}
-    {step === "no4" && <><Text title={WELCOME_NO4_TITLE} lines={[WELCOME_NO4_TEXT]} />{begin}{explore}</>}
+    {step === "no2" && <><Text title={WELCOME_NO2_TITLE} lines={[WELCOME_NO2_TEXT]} />{begin}</>}
   </section>;
 }

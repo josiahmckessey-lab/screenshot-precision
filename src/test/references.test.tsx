@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { createMemoryHistory, createRouter, Outlet, RouterProvider } from "@tanstack/react-router";
 import { QueryClient } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -85,10 +85,12 @@ describe("The references page", () => {
     expect(items[0]!.textContent).toContain('Carleton (2016), "One fear" ');
     expect(screen.queryByText("First claim")).toBeNull();
   });
-  it("is linked from the footer and from About", async () => {
+  it("is linked from the menu and from About", async () => {
     await open("/about");
     await screen.findByRole("heading", { level: 1, name: "About" });
-    expect(within(screen.getByRole("contentinfo")).getByRole("link", { name: "Sources" })).toHaveAttribute("href", "/references");
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+    expect(within(screen.getByTestId("app-menu")).getByRole("link", { name: "Sources" })).toHaveAttribute("href", "/references");
+    fireEvent.keyDown(screen.getByTestId("app-menu"), { key: "Escape" });
     expect(within(screen.getByRole("main")).getByRole("link", { name: "Where this comes from" })).toHaveAttribute("href", "/references");
   });
 });

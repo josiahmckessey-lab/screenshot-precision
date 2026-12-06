@@ -14,6 +14,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AskRouteImport } from './routes/ask'
 import { Route as ExamplesRouteImport } from './routes/examples'
 import { Route as GuideRouteImport } from './routes/guide'
+import { Route as HowRouteImport } from './routes/how'
 import { Route as IdeasRouteImport } from './routes/ideas'
 import { Route as InstallRouteImport } from './routes/install'
 import { Route as ManifestDotwebmanifestRouteImport } from './routes/manifest[.]webmanifest'
@@ -51,6 +52,11 @@ const ExamplesRoute = ExamplesRouteImport.update({
 const GuideRoute = GuideRouteImport.update({
   id: '/guide',
   path: '/guide',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HowRoute = HowRouteImport.update({
+  id: '/how',
+  path: '/how',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IdeasRoute = IdeasRouteImport.update({
@@ -125,6 +131,7 @@ export interface FileRoutesByFullPath {
   '/ask': typeof AskRoute
   '/examples': typeof ExamplesRoute
   '/guide': typeof GuideRoute
+  '/how': typeof HowRoute
   '/ideas': typeof IdeasRoute
   '/install': typeof InstallRoute
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
@@ -145,6 +152,7 @@ export interface FileRoutesByTo {
   '/ask': typeof AskRoute
   '/examples': typeof ExamplesRoute
   '/guide': typeof GuideRoute
+  '/how': typeof HowRoute
   '/ideas': typeof IdeasRoute
   '/install': typeof InstallRoute
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
@@ -166,6 +174,7 @@ export interface FileRoutesById {
   '/ask': typeof AskRoute
   '/examples': typeof ExamplesRoute
   '/guide': typeof GuideRoute
+  '/how': typeof HowRoute
   '/ideas': typeof IdeasRoute
   '/install': typeof InstallRoute
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
@@ -188,6 +197,7 @@ export interface FileRouteTypes {
     | '/ask'
     | '/examples'
     | '/guide'
+    | '/how'
     | '/ideas'
     | '/install'
     | '/manifest.webmanifest'
@@ -208,6 +218,7 @@ export interface FileRouteTypes {
     | '/ask'
     | '/examples'
     | '/guide'
+    | '/how'
     | '/ideas'
     | '/install'
     | '/manifest.webmanifest'
@@ -228,6 +239,7 @@ export interface FileRouteTypes {
     | '/ask'
     | '/examples'
     | '/guide'
+    | '/how'
     | '/ideas'
     | '/install'
     | '/manifest.webmanifest'
@@ -249,6 +261,7 @@ export interface RootRouteChildren {
   AskRoute: typeof AskRoute
   ExamplesRoute: typeof ExamplesRoute
   GuideRoute: typeof GuideRoute
+  HowRoute: typeof HowRoute
   IdeasRoute: typeof IdeasRoute
   InstallRoute: typeof InstallRoute
   ManifestDotwebmanifestRoute: typeof ManifestDotwebmanifestRoute
@@ -299,6 +312,13 @@ declare module '@tanstack/react-router' {
       path: '/guide'
       fullPath: '/guide'
       preLoaderRoute: typeof GuideRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/how': {
+      id: '/how'
+      path: '/how'
+      fullPath: '/how'
+      preLoaderRoute: typeof HowRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ideas': {
@@ -401,6 +421,7 @@ const rootRouteChildren: RootRouteChildren = {
   AskRoute: AskRoute,
   ExamplesRoute: ExamplesRoute,
   GuideRoute: GuideRoute,
+  HowRoute: HowRoute,
   IdeasRoute: IdeasRoute,
   InstallRoute: InstallRoute,
   ManifestDotwebmanifestRoute: ManifestDotwebmanifestRoute,

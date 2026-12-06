@@ -158,7 +158,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <InstallHintProvider>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      {open ? <Outlet /> : <AppShell hideBack hideFooter hideHome>{null}</AppShell>}
+      {open ? <Outlet /> : <AppShell hideBack bare>{null}</AppShell>}
       <Toaster position="top-center" />
       </InstallHintProvider>
     </QueryClientProvider>

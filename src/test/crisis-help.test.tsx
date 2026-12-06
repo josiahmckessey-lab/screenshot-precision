@@ -29,11 +29,11 @@ function bodyText() {
 }
 
 describe("Crisis help panel", () => {
-  it.each(["/", "/topic/topic-10", "/ask", "/topic/topic-10/more/1"])("opens the shared footer help without leaving %s", (path) => {
+  it.each(["/", "/topic/topic-10", "/ask", "/topic/topic-10/more/1"])("opens the shared top bar help without leaving %s", (path) => {
     router.pathname = path;
     vi.spyOn(window.history, "pushState").mockImplementation(() => {});
     render(<AppShell><p>Page content</p></AppShell>);
-    fireEvent.click(within(screen.getByRole("contentinfo")).getByRole("button", { name: "Crisis help" }));
+    fireEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "Need help now" }));
     expect(within(screen.getByRole("dialog")).getByRole("link", { name: "Call 988" })).toHaveAttribute("href", "tel:988");
     expect(router.pathname).toBe(path);
   });

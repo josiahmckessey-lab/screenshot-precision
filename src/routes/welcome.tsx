@@ -32,5 +32,5 @@ function WelcomePage() {
     window.addEventListener(WELCOME_EVENT, read);
     return () => window.removeEventListener(WELCOME_EVENT, read);
   }, []);
-  return <AppShell hideBack hideHome crisisOnly={adult !== true}><WelcomeFlow step={s} adult={adult} /></AppShell>;
+  return <AppShell hideBack hideMenu={adult !== true}><WelcomeFlow step={s} adult={adult} /></AppShell>;
 }

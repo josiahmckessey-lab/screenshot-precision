@@ -110,7 +110,7 @@ describe("Guided walk", () => {
     await waitFor(() => expect(router.state.location.search).toEqual({ done: true }));
     expect(await screen.findByRole("heading", { level: 1, name: "That is the whole path." })).toBeTruthy();
     await waitFor(() => expect(readWalkStep()).toBeNull());
-    expect(screen.getAllByRole("link", { name: "Find a guide" }).map((a) => a.getAttribute("href"))).toEqual(["/guide", "/guide"]);
+    expect(screen.getAllByRole("link", { name: "Find a guide" }).map((a) => a.getAttribute("href"))).toEqual(["/guide"]);
     expect(screen.getByRole("link", { name: "Browse the topics" }).getAttribute("href")).toBe("/about#topics");
     expect(screen.getByRole("link", { name: "Walk it again" }).getAttribute("href")).toBe("/walk?step=1");
   });

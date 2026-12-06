@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { createMemoryHistory, createRouter, Outlet, RouterProvider } from "@tanstack/react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -14,7 +14,7 @@ const kept = vi.hoisted(() => ({ load: vi.fn() }));
 vi.mock("@/lib/match-topics.functions", async (original) => ({ ...(await original<typeof import("@/lib/match-topics.functions")>()), getKeptTopic: kept.load }));
 vi.mock("streamdown", () => ({ Streamdown: ({ children }: { children: ReactNode }) => <div>{children}</div> }));
 // The question cards are read from library_hooks; an error there means the three doors show.
-const cards = vi.hoisted(() => ({ rows: null as null | { topic_number: number; scene: string; ask: string; your_question: string }[], rpc: vi.fn() }));
+const cards = vi.hoisted(() => ({ rows: null as null | { topic_number: number; scene: string; ask: string; payoff: string; your_question: string }[], rpc: vi.fn() }));
 vi.mock("@/lib/next-doors.functions", () => ({ pick_next_doors: vi.fn(async () => ({ picked: [], ai: false })) }));
 vi.mock("@tanstack/react-start", async (original) => ({ ...(await original<typeof import("@tanstack/react-start")>()), useServerFn: (fn: unknown) => fn }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {
@@ -24,8 +24,11 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: {
     return Object.assign(reply, { in: async () => ({ data: [], error: null }) });
   } }) }),
 } }));
-const ROWS = [11, 17, 4].map((n) => ({ topic_number: n, scene: `Scene ${n}`, ask: `Ask ${n}?`, your_question: `Question ${n}?` }));
-afterEach(() => { cleanup(); localStorage.clear(); sessionStorage.clear(); kept.load.mockReset(); cards.rows = null; cards.rpc.mockReset(); });
+const ROWS = [11, 17, 4].map((n) => ({ topic_number: n, scene: `Scene ${n}.`, ask: `Ask ${n}?`, payoff: `Payoff ${n}.`, your_question: `Question ${n}?` }));
+// Asking for less motion shows every thread line at once.
+const standardMedia = window.matchMedia;
+const lessMotion = () => { window.matchMedia = ((query: string) => ({ matches: query.includes("reduce"), media: query, onchange: null, addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {}, dispatchEvent: () => false })) as typeof window.matchMedia; };
+afterEach(() => { cleanup(); localStorage.clear(); sessionStorage.clear(); kept.load.mockReset(); cards.rows = null; cards.rpc.mockReset(); window.matchMedia = standardMedia; });
 
 async function open(path: string) {
   routeTree.update({ component: Outlet });
@@ -37,31 +40,41 @@ async function open(path: string) {
 const flat = (text: string | null | undefined) => (text ?? "").replace(/\s+/g, " ");
 
 describe("Home and About welcome paragraph", () => {
-  it("shows the question card on home with the lamp, the small line, the quiet links and the follow box", async () => {
+  it("shows the question thread on home with the small line, the quiet links and the follow box, and no card box or lamp", async () => {
     cards.rows = ROWS;
+    lessMotion();
     localStorage.setItem("daybreak-adult-v1", "true");
     localStorage.setItem(WELCOME_DONE_KEY, "done");
     await open("/");
-    const scene = await screen.findByTestId("path-scene");
-    expect(scene.textContent).toBe("Scene 11");
-    const card = screen.getByTestId("path-card");
-    const main = card.closest("main") ?? document.body;
+    const thread = await screen.findByTestId("path-thread");
+    const main = thread.closest("main") ?? document.body;
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("The Gift");
-    expect(card.querySelector('svg[role="img"]')).toBeInTheDocument();
-    expect(card.textContent).toContain("Nothing here is graded.");
-    expect(screen.getByTestId("path-ask").textContent).toBe("Ask 11?");
+    expect(Array.from(thread.querySelectorAll('[data-testid="path-line"]')).map((line) => line.textContent)).toEqual(["Here is a scenario to try.", "Scene 11.", "Does that make sense?"]);
+    expect(main.querySelector('svg[role="img"]')).toBeNull();
+    expect(screen.getByTestId("path-card").className).not.toContain("border");
+    expect(main.textContent).toContain("Nothing here is graded.");
+    expect(main.textContent).not.toContain("Ask 11?");
     expect(screen.queryByTestId("home-doors")).toBeNull();
     expect(main.querySelector("textarea")).toBeNull();
-    expect(Array.from(screen.getByTestId("path-links").children).map((item) => item.textContent)).toEqual(["Skip this one", "Ask your own", "Explore questions", "Why am I here?"]);
+    expect(Array.from(screen.getByTestId("path-links").children).map((item) => item.textContent)).toEqual(["Skip this one", "Ask your own", "Explore", "Start over"]);
     const box = await screen.findByTestId("follow-box");
     fireEvent.click(screen.getByRole("button", { name: "Ask your own" }));
     expect(document.activeElement).toBe(box.querySelector("#follow-input"));
     expect(screen.getByRole("link", { name: "Replay the welcome" })).toBeInTheDocument();
-    expect(screen.getByRole("contentinfo").querySelectorAll("button")).toHaveLength(1);
-    fireEvent.click(screen.getByRole("button", { name: "That is familiar" }));
+    expect(screen.queryByRole("contentinfo")).toBeNull();
+    const bar = screen.getByRole("banner");
+    expect(Array.from(bar.querySelectorAll("button")).map((item) => item.textContent || item.getAttribute("aria-label"))).toEqual(["Need help now", "Menu"]);
+    fireEvent.click(screen.getByRole("button", { name: "Yes" }));
     expect(cards.rpc).toHaveBeenCalledTimes(1);
-    expect(cards.rpc).toHaveBeenCalledWith("record_tap", { _topic: 11, _choice: "familiar" });
-    expect(screen.getByTestId("path-your-question").textContent).toBe("Question 11?");
+    expect(cards.rpc).toHaveBeenCalledWith("record_tap", { _topic: 11, _choice: "yes" });
+    expect((await screen.findByTestId("path-your-question")).textContent).toBe("Question 11?");
+  });
+
+  it("opens the How this works page with its text and a button back to the questions", async () => {
+    await open("/how");
+    const heading = await screen.findByRole("heading", { level: 1, name: "How this works" });
+    expect(heading.nextElementSibling?.textContent).toBe("The library asks you the questions. You say whether each one makes sense, and it answers with one plain thing researchers have found. Under each answer is a picture, a way to look closer, and the sources, so you can go as deep as you like. Nothing is graded and nothing here is a diagnosis. You can skip any card, ask your own question in the box, or explore the whole list from the menu.");
+    expect(screen.getByRole("link", { name: "Back to the questions" })).toHaveAttribute("href", "/");
   });
 
   it("falls back to the three door cards on home when the question cards cannot be read", async () => {
@@ -87,9 +100,9 @@ describe("Home and About welcome paragraph", () => {
     });
     expect(screen.queryByRole("link", { name: "Walk the whole path" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Try a few of these" })).toBeNull();
-    const footer = screen.getByRole("contentinfo");
-    expect(footer.querySelectorAll("button")).toHaveLength(1);
-    expect(Array.from(footer.querySelectorAll("a")).map((a) => a.getAttribute("href"))).toEqual(["/about", "/privacy", "/references", "/guide"]);
+    expect(screen.queryByRole("contentinfo")).toBeNull();
+    for (const name of ["About", "Privacy", "Sources", "Find a guide"]) expect(screen.queryByRole("link", { name })).toBeNull();
+    expect(screen.queryByText("This library is not professional care or crisis care.")).toBeNull();
   });
 
   it("has a quiet replay link under the doors that clears the welcome key", async () => {
@@ -160,8 +173,8 @@ describe("Home and About welcome paragraph", () => {
     expect(lamp).toBeInTheDocument();
     expect(lamp?.compareDocumentPosition(heading) && lamp.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const header = screen.getByRole("banner");
-    expect(header.textContent).toBe("");
-    expect(header.querySelector("svg")).toBeNull();
+    expect(header.textContent).toBe("Need help now");
+    expect(header.querySelector("a")).toBeNull();
     expect(screen.queryByRole("link", { name: "The Gift home" })).toBeNull();
   });
 

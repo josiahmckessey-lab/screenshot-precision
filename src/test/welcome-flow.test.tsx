@@ -11,7 +11,7 @@ vi.mock("@/components/app/QuestionBox", () => ({ QuestionBox: ({ variant }: { va
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: mocks.from } }));
 
 import { WelcomeFlow } from "@/components/app/WelcomeFlow";
-import { AGE_ACCEPTED_KEY, WELCOME_AGE_LINE, WELCOME_REPLAY, WELCOME_BEGIN, WELCOME_NO4_TEXT, WELCOME_SKIP, WELCOME_YES4_TEXT } from "@/lib/brand";
+import { AGE_ACCEPTED_KEY, WELCOME_AGE_LINE, WELCOME_REPLAY, WELCOME_BEGIN, WELCOME_NO2_TEXT, WELCOME_SKIP, WELCOME_YES2_TEXT } from "@/lib/brand";
 import {
   clearWelcome, markWelcomeDone, needsWelcome, pastWelcome, readAdult, resetWelcomeMemory, validateWelcomeSearch, welcomeCommand, welcomeDone,
   WELCOME_BACK, WELCOME_DONE_KEY, WELCOME_STEPS, type WelcomeStep,
@@ -45,9 +45,9 @@ describe("The welcome flow", () => {
   });
 
   it("shows only the first screen until the enter link was tapped", () => {
-    show("yes3", false);
+    show("yes2", false);
     expect(screen.getByTestId("welcome-welcome")).toBeInTheDocument();
-    expect(screen.queryByTestId("welcome-yes3")).toBeNull();
+    expect(screen.queryByTestId("welcome-yes2")).toBeNull();
   });
 
   it("offers Yes and No as two equal buttons on the invite", () => {
@@ -58,34 +58,46 @@ describe("The welcome flow", () => {
     expect(link("Yes").className).toBe(link("No").className);
   });
 
-  it("goes through all four yes steps in order", () => {
-    show("yes1");
+  it("has only the shortened steps, and old step names fall back to the first screen", () => {
+    expect([...WELCOME_STEPS]).toEqual(["welcome", "invite", "yes1", "yes2", "no1", "no_soft", "no2"]);
+    for (const old of ["yes3", "yes4", "no3", "no4"]) expect(validateWelcomeSearch({ s: old })).toEqual({ s: "welcome" });
+  });
+
+  it("runs the yes path as invite, yes1, yes2, then the card on the home", () => {
+    show("invite");
+    expect(link("Yes")).toHaveAttribute("href", "/welcome?s=yes1");
+    cleanup(); show("yes1");
     expect(link("Begin with why questions")).toHaveAttribute("href", "/welcome?s=yes2");
     cleanup(); show("yes2");
     expect(screen.getByRole("heading", { name: "This is why questions matter" })).toBeInTheDocument();
-    expect(link("Next")).toHaveAttribute("href", "/welcome?s=yes3");
-    cleanup(); show("yes3");
-    expect(link("Next")).toHaveAttribute("href", "/welcome?s=yes4");
-    cleanup(); show("yes4");
-    expect(screen.getByRole("heading", { name: "Now it is your turn" })).toBeInTheDocument();
-    expect(link("Or look around first")).toHaveAttribute("href", "/examples");
+    expect(WELCOME_YES2_TEXT).toBe("Socrates asked questions in the market in Athens, and Plato wrote them down. David looked up at the night sky and asked, 'What is man, that you are mindful of him?' You ask them too, without noticing. Should I open Instagram, or another app? A question is how a thought starts moving.");
+    expect(screen.getByText(WELCOME_YES2_TEXT)).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Next" })).toBeNull();
+    const begin = link(WELCOME_BEGIN);
+    expect(begin).toHaveAttribute("href", "/");
+    expect(welcomeDone()).toBe(false);
+    fireEvent.click(begin);
+    expect(localStorage.getItem(WELCOME_DONE_KEY)).toBe("done");
   });
 
-  it.each([["yes4", "Here is one question many people carry. Tell us if it sounds like you."], ["no4", "Here is something to be curious about. Tell us if it sounds familiar."]] as const)(
-    "ends the %s path on Begin, which marks the welcome as seen and goes to the first card on the home", (step, text) => {
-      expect(step === "yes4" ? WELCOME_YES4_TEXT : WELCOME_NO4_TEXT).toBe(text);
-      expect(WELCOME_BEGIN).toBe("Begin");
-      show(step);
-      expect(screen.getByText(text)).toBeInTheDocument();
-      const begin = link("Begin");
-      expect(begin).toHaveAttribute("href", "/");
-      expect(begin.compareDocumentPosition(link("Or look around first")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-      expect(welcomeDone()).toBe(false);
-      fireEvent.click(begin);
-      expect(localStorage.getItem(WELCOME_DONE_KEY)).toBe("done");
-      expect(mocks.from).not.toHaveBeenCalled();
-    });
+  it("runs the no path as no1, no2, then the card on the home", () => {
+    show("invite");
+    expect(link("No")).toHaveAttribute("href", "/welcome?s=no1");
+    cleanup(); show("no1");
+    expect(link("Yes, I will be curious")).toHaveAttribute("href", "/welcome?s=no2");
+    expect(link("Not yet")).toHaveAttribute("href", "/welcome?s=no_soft");
+    expect(link("Yes, I will be curious").className).toBe(link("Not yet").className);
+    cleanup(); show("no2");
+    expect(screen.getByRole("heading", { name: "What curiosity looks like" })).toBeInTheDocument();
+    expect(WELCOME_NO2_TEXT).toBe("A child turns a clock over to see what is inside. You notice that a song from years ago still gives you a feeling. Nobody said they needed help. They just looked closer. Curiosity is a question that has not been spoken yet.");
+    expect(screen.getByText(WELCOME_NO2_TEXT)).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Next" })).toBeNull();
+    const begin = link("Begin");
+    expect(begin).toHaveAttribute("href", "/");
+    fireEvent.click(begin);
+    expect(localStorage.getItem(WELCOME_DONE_KEY)).toBe("done");
+    expect(mocks.from).not.toHaveBeenCalled();
+  });
 
   it("holds no question box and no picture openers on any step", () => {
     for (const step of WELCOME_STEPS) {
@@ -94,21 +106,6 @@ describe("The welcome flow", () => {
       expect(screen.queryAllByTestId("welcome-opener")).toHaveLength(0);
       cleanup();
     }
-  });
-
-  it("goes through the no steps in order", () => {
-    show("no1");
-    expect(link("Yes, I will be curious")).toHaveAttribute("href", "/welcome?s=no2");
-    expect(link("Not yet")).toHaveAttribute("href", "/welcome?s=no_soft");
-    expect(link("Yes, I will be curious").className).toBe(link("Not yet").className);
-    cleanup(); show("no2");
-    expect(link("Next")).toHaveAttribute("href", "/welcome?s=no3");
-    cleanup(); show("no3");
-    expect(link("Next")).toHaveAttribute("href", "/welcome?s=no4");
-    cleanup(); show("no4");
-    expect(screen.getByRole("heading", { name: "Pick one that catches you" })).toBeInTheDocument();
-    expect(link("Or look around first")).toHaveAttribute("href", "/examples");
-    expect(screen.queryByRole("link", { name: "Next" })).toBeNull();
   });
 
   it("reaches the home from Not yet and remembers the welcome was seen", () => {

@@ -37,9 +37,13 @@ const REPLAY = "inline-flex min-h-12 items-center self-center text-sm text-muted
 /** Active question cards, or null when the table cannot be read or holds none. */
 async function loadHooks(): Promise<PathHook[] | null> {
   try {
-    const { data, error } = await supabase.from("library_hooks").select("topic_number,scene,ask,your_question").eq("status", "active");
+    const { data, error } = await supabase.from("library_hooks").select("*").eq("status", "active");
     if (error || !Array.isArray(data)) return null;
-    const rows = data.filter((row) => row.scene?.trim() && row.ask?.trim() && row.your_question?.trim());
+    // The payoff column is optional and newer than the generated types, so it is read with a guard.
+    const rows = data.filter((row) => row.scene?.trim() && row.your_question?.trim()).map((row): PathHook => {
+      const payoff = (row as { payoff?: unknown }).payoff;
+      return { topic_number: row.topic_number, scene: row.scene, your_question: row.your_question, payoff: typeof payoff === "string" && payoff.trim() ? payoff.trim() : null };
+    });
     return rows.length > 0 ? rows : null;
   } catch { return null; }
 }
@@ -59,10 +63,7 @@ function Home() {
       <section className="fade-up flex flex-col gap-6 pb-4">
         <h1 className="sr-only">{APP_NAME}</h1>
         {hooks === "loading"
-          ? <div data-testid="path-card" className="flex min-h-[26rem] flex-col gap-5 rounded-3xl border bg-card p-6 text-card-foreground">
-              <div className="mx-auto w-full max-w-[140px]"><LampIllustration /></div>
-              <p className="text-center text-sm text-muted-foreground">{WELCOME_INVITATION}</p>
-            </div>
+          ? <p className="text-center text-sm text-muted-foreground">{WELCOME_INVITATION}</p>
           : <QuestionPath hooks={hooks} />}
         <KeptCheckBack />
         {replay}

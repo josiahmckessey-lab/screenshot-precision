@@ -134,7 +134,6 @@ export const EXAMPLES_ASK_LINK = "Ask a question of your own";
 export const QUESTION_SENT_SHORT = "Question saved. A person will read it later, not right away.";
 export const QUESTION_ERROR = "The question could not be saved. Please try again later.";
 export const FIND_GUIDE = "Find a guide";
-export const TOPIC_FOOTER = "This library is not professional care or crisis care.";
 export const GUIDE_TEXT = "A guide is not professional care and not crisis care.";
 export const QUESTION_CRISIS_TEXT =
   "If someone is in danger, call or text 988 (Suicide and Crisis Lifeline). For immediate danger, call 911.";
@@ -186,7 +185,6 @@ export const WALK_QUESTION_LABEL = "A question";
 export const WALK_NEXT = "Next";
 export const WALK_PICTURE_LABEL = (n: number) => `Picture ${n}`;
 export const HOME_BUTTON_TEXT = "Home";
-export const HOME_BUTTON_LABEL = "Back to home";
 export const WALK_READ_TOPIC = "Read this topic";
 export const WALK_DONE_TITLE = "That is the whole path.";
 export const WALK_DONE_TEXT = "From the first picture to the last. The path has no finish line, and nothing here needs to be completed. The best next step is often a conversation with a steady person a little further along the same road.";
@@ -261,47 +259,54 @@ export const WELCOME_INVITE_TEXT = "We would like to help you on your journey th
 export const WELCOME_INVITE_QUESTION = "Are you still interested?";
 export const WELCOME_YES = "Yes";
 export const WELCOME_NO = "No";
-export const WELCOME_NEXT = "Next";
 export const WELCOME_YES1_TEXT = ["I'm glad you've invited us to help.", "What we would like to do now is introduce you to questions. The first question is: why questions?"] as const;
 export const WELCOME_YES1_BUTTON = "Begin with why questions";
 export const WELCOME_SKIP = "Skip this. We strongly recommend the questions.";
 export const WELCOME_YES2_TITLE = "This is why questions matter";
-export const WELCOME_YES2_TEXT = "Socrates walked the market in Athens asking people what they meant by the words they used every day. Plato wrote those conversations down, and most of his books are questions put to real people. In the Bible, David looked up at the night sky and asked, 'What is man, that you are mindful of him?'";
-export const WELCOME_YES3_TITLE = "Why start with questions?";
-export const WELCOME_YES3_TEXT = "Because, to the best of our knowledge, every person in the history of humanity has asked questions to get further. You probably ask them without noticing. Should I open Instagram, or another app? Should I answer this now, or later? A question is how a thought starts moving.";
-export const WELCOME_YES4_TITLE = "Now it is your turn";
-export const WELCOME_YES4_TEXT = "Here is one question many people carry. Tell us if it sounds like you.";
+export const WELCOME_YES2_TEXT = "Socrates asked questions in the market in Athens, and Plato wrote them down. David looked up at the night sky and asked, 'What is man, that you are mindful of him?' You ask them too, without noticing. Should I open Instagram, or another app? A question is how a thought starts moving.";
 export const WELCOME_BEGIN = "Begin";
-export const WELCOME_LOOK_FIRST = "Or look around first";
 export const WELCOME_NO1_TEXT = ["That is okay. Then we suggest curiosity instead.", "Curiosity does not ask you to have a problem. It only asks for an open mind. You may not need help. You might still enjoy looking closer.", "Would you like to be curious about the human experience?"] as const;
 export const WELCOME_BE_CURIOUS = "Yes, I will be curious";
 export const WELCOME_NOT_YET = "Not yet";
 export const WELCOME_SOFT_TEXT = "That is fine. The door stays open.";
 export const WELCOME_LOOK_AROUND = "Look around";
 export const WELCOME_NO2_TITLE = "What curiosity looks like";
-export const WELCOME_NO2_TEXT = "A child turns a clock over to see what is inside. You notice that a song from years ago still gives you a feeling. You watch two people argue and wonder what each of them is trying to protect. Nobody said they needed help. They just looked closer.";
-export const WELCOME_NO3_TITLE = "You do not have to ask";
-export const WELCOME_NO3_TEXT = "You can be curious without asking a single question out loud. Though if you look closely, curiosity is a question that has not been spoken yet.";
-export const WELCOME_NO4_TITLE = "Pick one that catches you";
-export const WELCOME_NO4_TEXT = "Here is something to be curious about. Tell us if it sounds familiar.";
+export const WELCOME_NO2_TEXT = "A child turns a clock over to see what is inside. You notice that a song from years ago still gives you a feeling. Nobody said they needed help. They just looked closer. Curiosity is a question that has not been spoken yet.";
 export const WELCOME_BAR_PLACEHOLDER = "Ask a question, or type skip";
 export const WELCOME_REPLAY = "Replay the welcome";
 
-// PATH: the question cards on the home.
-export const PATH_FAMILIAR = "That is familiar";
-export const PATH_MAYBE = "Maybe";
-export const PATH_NOT_REALLY = "Not really";
+// PATH: the question thread on the home.
+export const PATH_LEAD_INS = ["Here is a scenario to try.", "Picture this for a moment.", "What do you think about this?", "Here is one to think about."] as const;
+export const PATH_MAKES_SENSE = "Does that make sense?";
+export const PATH_YES = "Yes";
+export const PATH_NO = "No";
+export const PATH_UNDERNEATH = "So maybe the question underneath is:";
+// PATH_WHY and PATH_TELL_MORE are the reader's own voice, supplied word for word by the owner, so their words stand.
+export const PATH_TELL_MORE = "Tell me more";
+export const PATH_WHY = "Why am I here?";
+export const PATH_ANOTHER = "Another one";
 export const PATH_SKIP = "Skip this one";
 export const PATH_ASK_OWN = "Ask your own";
 export const PATH_EXPLORE = "Explore questions";
-// PATH_WHY and PATH_SHOW_PICTURE are the reader's own voice, supplied word for word by the owner, so their words stand.
-export const PATH_WHY = "Why am I here?";
-export const PATH_YOUR_QUESTION = "So your question may be:";
-export const PATH_SHOW_PICTURE = "Show me the picture";
-export const PATH_NEXT = "Next question";
+export const PATH_EXPLORE_SHORT = "Explore";
+export const PATH_START_OVER = "Start over";
 export const PATH_DIFFERENT = "That is fine. Here is a different one.";
 export const PATH_REST = "That is enough for one sitting.";
 export const PATH_NOTICED = "What you noticed";
 export const PATH_KEEP_GOING = "Keep going";
 export const PATH_REST_NOW = "Rest for now";
+export const PATH_TYPING_LABEL = "Typing";
 export const PATH_PRIVACY = "The question cards count taps by topic and by day. No words and no identity are saved.";
+
+// HOW: the How this works page.
+export const HOW_TITLE = "How this works";
+export const HOW_TEXT = "The library asks you the questions. You say whether each one makes sense, and it answers with one plain thing researchers have found. Under each answer is a picture, a way to look closer, and the sources, so you can go as deep as you like. Nothing is graded and nothing here is a diagnosis. You can skip any card, ask your own question in the box, or explore the whole list from the menu.";
+export const HOW_BACK = "Back to the questions";
+
+// MENU: the one side sheet and the top bar crisis link.
+export const MENU_LABEL = "Menu";
+export const MENU_CLOSE = "Close menu";
+export const CRISIS_TOP_LABEL = "Need help now";
+export const MENU_ITEM_GUIDE = "Contact a guide";
+export const MENU_ITEM_ABOUT = "About";
+export const MENU_ITEM_PRIVACY = "Privacy";

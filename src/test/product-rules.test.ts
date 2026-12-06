@@ -58,7 +58,7 @@ describe("Product rules", () => {
       /^(mailto:|tel:)/i.test(v) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
     // These lines were supplied verbatim by the owner, so their own words stand.
     const bad = Object.entries(brand)
-      .filter(([key]) => !key.startsWith("WELCOME_") && key !== "DEEPER_PROMPT" && key !== "PATH_WHY" && key !== "PATH_SHOW_PICTURE")
+      .filter(([key]) => !key.startsWith("WELCOME_") && key !== "DEEPER_PROMPT" && key !== "PATH_WHY" && key !== "PATH_TELL_MORE")
       .map(([, value]) => value)
       .filter(
         (v) => typeof v === "string" && !isContact(v) && words.test(v.replace(/\bUS\b/g, "")),
@@ -68,7 +68,7 @@ describe("Product rules", () => {
 
   it("keeps dashes and hyphens out of the welcome flow wording", async () => {
     const brand = await import("@/lib/brand");
-    const lines = Object.entries(brand).filter(([key]) => key.startsWith("WELCOME_") || key.startsWith("PATH_")).flatMap(([, value]) => typeof value === "string" ? [value] : value as readonly string[]);
+    const lines = Object.entries(brand).filter(([key]) => key.startsWith("WELCOME_") || key.startsWith("PATH_") || key.startsWith("HOW_") || key.startsWith("MENU_")).flatMap(([, value]) => typeof value === "string" ? [value] : value as readonly string[]);
     expect(lines.length).toBeGreaterThan(25);
     expect(lines.filter((line) => /[-\u2010-\u2015]/.test(line))).toEqual([]);
   });

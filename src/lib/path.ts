@@ -1,16 +1,17 @@
 // The question path on the home: one card at a time. The sitting (cards seen and taps) is kept
 // in session storage only, so it is gone when the tab closes. A tap sends a topic number and one
-// of three fixed choices to a counter, with no words and no identity.
+// of two fixed choices to a counter, with no words and no identity.
 export const PATH_KEY = "gift-path-v1";
 export const PATH_ORDER: readonly number[] = [11, 17, 4, 2, 5, 1, 3, 7, 6, 8, 9, 10, 12, 13, 14, 15, 16, 18, 19, 20];
 export const PATH_SITTING = 5;
 export const PATH_MOMENT_MS = 1800;
-export const PATH_CHOICES = ["familiar", "maybe", "not_really"] as const;
+export const PATH_TYPING_MS = 600;
+export const PATH_CHOICES = ["yes", "no"] as const;
 export type PathChoice = (typeof PATH_CHOICES)[number];
 export type PathTap = { topic: number; choice: PathChoice };
 /** `seen` holds the cards shown this sitting in order, and its last entry is the card on screen. */
 export type PathState = { seen: number[]; taps: PathTap[]; limit: number; rest: boolean };
-export type PathHook = { topic_number: number; scene: string; ask: string; your_question: string };
+export type PathHook = { topic_number: number; scene: string; payoff: string | null; your_question: string };
 
 const isTopic = (value: unknown): value is number => typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= 20;
 const isChoice = (value: unknown): value is PathChoice => typeof value === "string" && (PATH_CHOICES as readonly string[]).includes(value);
@@ -86,7 +87,20 @@ export function keepGoing(state: PathState, available: readonly number[], sugges
   return { ...state, seen: [...state.seen, next], limit: state.limit + PATH_SITTING, rest: false };
 }
 
-/** Topics tapped familiar or maybe this sitting, in the order they were shown. */
+/** Topics answered Yes this sitting, in the order they were shown. */
 export function noticed(state: PathState): number[] {
-  return state.seen.filter((topic) => { const choice = tapFor(state, topic); return choice === "familiar" || choice === "maybe"; });
+  return state.seen.filter((topic) => tapFor(state, topic) === "yes");
+}
+
+/** The scene as one sentence per line. */
+export function sceneLines(scene: string): string[] {
+  return scene.split(/(?<=[.!?])\s+/).map((line) => line.trim()).filter(Boolean);
+}
+
+/** Starts the sitting again at the first card. */
+export function startOver(available: readonly number[], storage?: Storage): PathState | null {
+  try { (storage ?? sessionStorage).removeItem(PATH_KEY); } catch { /* Nothing to clear. */ }
+  const fresh = newSitting(available);
+  if (fresh) savePath(fresh, storage);
+  return fresh;
 }

@@ -5,13 +5,13 @@ import { AGE_ACCEPTED_KEY } from "@/lib/brand";
 export const WELCOME_DONE_KEY = "gift-welcome-v1";
 export const WELCOME_EVENT = "gift-welcome-change";
 export const FOLLOW_INPUT_ID = "follow-input";
-export const WELCOME_STEPS = ["welcome", "invite", "yes1", "yes2", "yes3", "yes4", "no1", "no_soft", "no2", "no3", "no4"] as const;
+export const WELCOME_STEPS = ["welcome", "invite", "yes1", "yes2", "no1", "no_soft", "no2"] as const;
 export type WelcomeStep = (typeof WELCOME_STEPS)[number];
 
 /** The step each Back link returns to. The first screen has nothing before it. */
 export const WELCOME_BACK: Record<WelcomeStep, WelcomeStep | null> = {
-  welcome: null, invite: "welcome", yes1: "invite", yes2: "yes1", yes3: "yes2", yes4: "yes3",
-  no1: "invite", no_soft: "no1", no2: "no1", no3: "no2", no4: "no3",
+  welcome: null, invite: "welcome", yes1: "invite", yes2: "yes1",
+  no1: "invite", no_soft: "no1", no2: "no1",
 };
 
 export function validateWelcomeSearch(search: Record<string, unknown>): { s: WelcomeStep } {
