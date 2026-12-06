@@ -20,17 +20,18 @@ export type Database = {
           heading: string
           page: string
           position: number
-          scripture: Json
+          scripture: NonNullable<Json>
           slug: string
           status: string
           version: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           heading: string
           page?: string
           position: number
-          scripture?: Json
+          scripture?: NonNullable<Json>
           slug: string
           status?: string
           version?: string
@@ -40,7 +41,7 @@ export type Database = {
           heading?: string
           page?: string
           position?: number
-          scripture?: Json
+          scripture?: NonNullable<Json>
           slug?: string
           status?: string
           version?: string
@@ -53,6 +54,7 @@ export type Database = {
           message: string
           status: number
         }
+        ComputedFields: never
         Insert: {
           key: string
           message: string
@@ -69,17 +71,18 @@ export type Database = {
         Row: {
           key: string
           updated_at: string
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
-          value: Json
+          value: NonNullable<Json>
         }
         Update: {
           key?: string
           updated_at?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -98,6 +101,7 @@ export type Database = {
           title: string
           version: string
         }
+        ComputedFields: never
         Insert: {
           approx_tokens?: number | null
           body: string
@@ -136,6 +140,7 @@ export type Database = {
           reserved_tokens: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed?: boolean
           day: string
@@ -161,6 +166,7 @@ export type Database = {
           text_version: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           consent_type: string
           created_at?: string
@@ -185,6 +191,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -203,6 +210,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -223,6 +231,7 @@ export type Database = {
           included_question: string | null
           reply_to: string | null
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -241,34 +250,63 @@ export type Database = {
       }
       library_deeper: {
         Row: {
-          also_related: Json
+          also_related: NonNullable<Json>
           chooser_heading: string
-          entries: Json
-          reach_beyond: Json
+          entries: NonNullable<Json>
+          reach_beyond: NonNullable<Json>
           status: string
           topic_number: number
           version: string
-          words: Json
+          words: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
-          also_related?: Json
+          also_related?: NonNullable<Json>
           chooser_heading?: string
-          entries?: Json
-          reach_beyond?: Json
+          entries?: NonNullable<Json>
+          reach_beyond?: NonNullable<Json>
           status?: string
           topic_number: number
           version?: string
-          words?: Json
+          words?: NonNullable<Json>
         }
         Update: {
-          also_related?: Json
+          also_related?: NonNullable<Json>
           chooser_heading?: string
-          entries?: Json
-          reach_beyond?: Json
+          entries?: NonNullable<Json>
+          reach_beyond?: NonNullable<Json>
           status?: string
           topic_number?: number
           version?: string
-          words?: Json
+          words?: NonNullable<Json>
+        }
+        Relationships: []
+      }
+      library_hooks: {
+        Row: {
+          ask: string
+          scene: string
+          status: string
+          topic_number: number
+          version: string | null
+          your_question: string
+        }
+        ComputedFields: never
+        Insert: {
+          ask: string
+          scene: string
+          status?: string
+          topic_number: number
+          version?: string | null
+          your_question: string
+        }
+        Update: {
+          ask?: string
+          scene?: string
+          status?: string
+          topic_number?: number
+          version?: string | null
+          your_question?: string
         }
         Relationships: []
       }
@@ -276,16 +314,17 @@ export type Database = {
         Row: {
           lens: string
           line: string
-          ref_keys: Json
+          ref_keys: NonNullable<Json>
           status: string
           sure_label: string
           topic_number: number
           version: string | null
         }
+        ComputedFields: never
         Insert: {
           lens: string
           line: string
-          ref_keys?: Json
+          ref_keys?: NonNullable<Json>
           status?: string
           sure_label: string
           topic_number: number
@@ -294,7 +333,7 @@ export type Database = {
         Update: {
           lens?: string
           line?: string
-          ref_keys?: Json
+          ref_keys?: NonNullable<Json>
           status?: string
           sure_label?: string
           topic_number?: number
@@ -309,7 +348,7 @@ export type Database = {
           level2: string
           level3: string
           picture: string
-          scripture: Json
+          scripture: NonNullable<Json>
           sentence: string
           slug: string
           status: string
@@ -318,13 +357,14 @@ export type Database = {
           try_text: string
           version: string
         }
+        ComputedFields: never
         Insert: {
           home_line: string
           level1: string
           level2: string
           level3: string
           picture: string
-          scripture?: Json
+          scripture?: NonNullable<Json>
           sentence: string
           slug: string
           status?: string
@@ -339,7 +379,7 @@ export type Database = {
           level2?: string
           level3?: string
           picture?: string
-          scripture?: Json
+          scripture?: NonNullable<Json>
           sentence?: string
           slug?: string
           status?: string
@@ -360,6 +400,7 @@ export type Database = {
           status: string
           topic_number: number
         }
+        ComputedFields: never
         Insert: {
           checked?: boolean
           claim: string
@@ -386,41 +427,43 @@ export type Database = {
           status: string
           topic_number: number
           version: string | null
-          views: Json
+          views: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           ask_question?: string | null
           status?: string
           topic_number: number
           version?: string | null
-          views?: Json
+          views?: NonNullable<Json>
         }
         Update: {
           ask_question?: string | null
           status?: string
           topic_number?: number
           version?: string | null
-          views?: Json
+          views?: NonNullable<Json>
         }
         Relationships: []
       }
       library_walk: {
         Row: {
-          options: Json
+          options: NonNullable<Json>
           question: string
           status: string
           topic_number: number
           version: string
         }
+        ComputedFields: never
         Insert: {
-          options?: Json
+          options?: NonNullable<Json>
           question: string
           status?: string
           topic_number: number
           version?: string
         }
         Update: {
-          options?: Json
+          options?: NonNullable<Json>
           question?: string
           status?: string
           topic_number?: number
@@ -433,6 +476,7 @@ export type Database = {
           calls: number
           day: string
         }
+        ComputedFields: never
         Insert: {
           calls?: number
           day: string
@@ -452,6 +496,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           conversation_id: string
@@ -478,6 +523,28 @@ export type Database = {
           },
         ]
       }
+      path_taps: {
+        Row: {
+          choice: string
+          day: string
+          taps: number
+          topic_number: number
+        }
+        ComputedFields: never
+        Insert: {
+          choice: string
+          day?: string
+          taps?: number
+          topic_number: number
+        }
+        Update: {
+          choice?: string
+          day?: string
+          taps?: number
+          topic_number?: number
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           age_confirmed_at: string | null
@@ -486,10 +553,11 @@ export type Database = {
           consent_share: boolean
           created_at: string
           privacy_notice_version: string | null
-          settings: Json
+          settings: NonNullable<Json>
           user_id: string
           verse_offered_at: string | null
         }
+        ComputedFields: never
         Insert: {
           age_confirmed_at?: string | null
           consent_reviewed_at?: string | null
@@ -497,7 +565,7 @@ export type Database = {
           consent_share?: boolean
           created_at?: string
           privacy_notice_version?: string | null
-          settings?: Json
+          settings?: NonNullable<Json>
           user_id: string
           verse_offered_at?: string | null
         }
@@ -508,7 +576,7 @@ export type Database = {
           consent_share?: boolean
           created_at?: string
           privacy_notice_version?: string | null
-          settings?: Json
+          settings?: NonNullable<Json>
           user_id?: string
           verse_offered_at?: string | null
         }
@@ -522,6 +590,7 @@ export type Database = {
           id: string
           topic_slug: string | null
         }
+        ComputedFields: never
         Insert: {
           body: string
           contact?: string | null
@@ -545,6 +614,7 @@ export type Database = {
           tokens: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           day?: string
           requests?: number
@@ -569,7 +639,11 @@ export type Database = {
         Args: { _granted: boolean; _type: string; _version: string }
         Returns: undefined
       }
-      record_match_call: { Args: never; Returns: number }
+      record_match_call: { Args: Record<PropertyKey, never>; Returns: number }
+      record_tap: {
+        Args: { _choice: string; _topic: number }
+        Returns: undefined
+      }
       reserve_chat: {
         Args: { _budget: number; _user: string }
         Returns: string
