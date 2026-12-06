@@ -7,6 +7,7 @@ import {
   WELCOME_LOOK_AROUND, WELCOME_NO, WELCOME_NO1_TEXT, WELCOME_NO2_TEXT, WELCOME_NO2_TITLE, WELCOME_NOT_YET, WELCOME_SKIP, WELCOME_SOFT_TEXT, WELCOME_YES,
   WELCOME_YES1_BUTTON, WELCOME_YES1_TEXT, WELCOME_YES2_TEXT, WELCOME_YES2_TITLE,
 } from "@/lib/brand";
+import { clearPath } from "@/lib/path";
 import { confirmAdult, markWelcomeDone, WELCOME_BACK, type WelcomeStep } from "@/lib/welcome";
 
 const QUIET = "inline-flex min-h-11 items-center text-left text-base text-muted-foreground underline underline-offset-4";
@@ -31,7 +32,7 @@ export function WelcomeFlow({ step: asked, adult }: { step: WelcomeStep; adult: 
   if (adult === null && asked !== "welcome") return null;
   const back = WELCOME_BACK[step];
   // Both paths end at the first question card on the home.
-  const begin = <Button asChild variant="calm" size="xl" className={BIG}><Link to="/questions" onClick={markWelcomeDone}>{WELCOME_BEGIN}</Link></Button>;
+  const begin = <Button asChild variant="calm" size="xl" className={BIG}><Link to="/questions" onClick={() => { markWelcomeDone(); clearPath(); }}>{WELCOME_BEGIN}</Link></Button>;
 
   return <section key={step} data-testid={`welcome-${step}`} className="page-enter flex flex-1 flex-col justify-center gap-8 py-8">
     {back && <Link to="/welcome" search={{ s: back }} className={`${QUIET} self-start`}>{BACK_LABEL}</Link>}

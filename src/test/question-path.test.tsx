@@ -16,13 +16,19 @@ import * as brand from "@/lib/brand";
 import { PATH_LEAD_INS, PATH_PRIVACY } from "@/lib/brand";
 import { PRIVACY_SECTIONS } from "@/content/privacy";
 import {
-  advance, keepGoing, newSitting, PATH_CHOICES, PATH_KEY, PATH_MOMENT_MS, PATH_ORDER, PATH_TYPING_MS, sanitizePath, sceneLines, type PathHook, type PathState,
+  advance, clearPath, keepGoing, newSitting, PATH_CHOICES, PATH_KEY, PATH_MOMENT_MS, PATH_TYPING_MS, readRecent, RECENT_KEY, recordShown, sanitizePath, sceneLines, shuffledOrder,
+  type PathHook, type PathState,
 } from "@/lib/path";
 
 const hooks: PathHook[] = Array.from({ length: 20 }, (_, index) => ({
   topic_number: index + 1, scene: `First ${index + 1}. Second ${index + 1}? Third ${index + 1}!`, payoff: index + 1 === 4 ? null : `Payoff ${index + 1}.`, your_question: `Question ${index + 1}?`,
 }));
 const all = hooks.map((hook) => hook.topic_number);
+// A known shuffle, so the thread tests can name the cards. The old fixed order lives only here.
+const ORDER = [11, 17, 4, 2, 5, 1, 3, 7, 6, 8, 9, 10, 12, 13, 14, 15, 16, 18, 19, 20];
+const seat = (seen: number[] = [11]) => sessionStorage.setItem(PATH_KEY, JSON.stringify({ order: ORDER, seen, taps: [], limit: 5, rest: false }));
+const recent = () => JSON.parse(localStorage.getItem(RECENT_KEY) ?? "[]") as unknown[];
+const firstLine = () => Number(lines()[1]!.replace(/\D/g, ""));
 const button = (name: string) => screen.getByRole("button", { name });
 const stored = () => JSON.parse(sessionStorage.getItem(PATH_KEY) ?? "null") as PathState;
 const settle = async () => { await act(async () => { await Promise.resolve(); await Promise.resolve(); }); };
@@ -39,9 +45,10 @@ beforeEach(() => {
   window.matchMedia = ((query: string) => ({ matches: mocks.reduce && query.includes("reduce"), media: query, onchange: null, addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {}, dispatchEvent: () => false })) as typeof window.matchMedia;
   mocks.pick.mockReset(); mocks.pick.mockRejectedValue(new Error("no picker"));
   mocks.rpc.mockReset(); mocks.rpc.mockResolvedValue({ data: null, error: null });
+  seat();
 });
 const standardMedia = window.matchMedia;
-afterEach(() => { cleanup(); sessionStorage.clear(); vi.useRealTimers(); window.matchMedia = standardMedia; });
+afterEach(() => { cleanup(); sessionStorage.clear(); localStorage.clear(); vi.useRealTimers(); window.matchMedia = standardMedia; });
 
 describe("The question thread", () => {
   it("types the lead in, the scene one sentence per line and Does that make sense?, then offers Yes and No", async () => {
@@ -117,7 +124,7 @@ describe("The question thread", () => {
 
   it("skips the payoff line when the card has none", async () => {
     mocks.reduce = true;
-    sessionStorage.setItem(PATH_KEY, JSON.stringify({ seen: [11, 4], taps: [], limit: 5, rest: false }));
+    seat([11, 4]);
     await show();
     fireEvent.click(button("Yes"));
     expect(thread().slice(-3)).toEqual(["Yes", "So maybe the question underneath is:", "Question 4?"]);
@@ -156,7 +163,7 @@ describe("The question thread", () => {
     expect(seen).toEqual([...PATH_LEAD_INS, PATH_LEAD_INS[0]]);
   });
 
-  it("clears the sitting on Start over and begins again at the first card", async () => {
+  it("clears the sitting on Start over and reshuffles onto a card not shown lately", async () => {
     mocks.reduce = true;
     await show();
     fireEvent.click(button("Yes"));
@@ -164,10 +171,59 @@ describe("The question thread", () => {
     fireEvent.click(button("Skip this one"));
     expect(stored().seen).toEqual([11, 17, 4]);
     fireEvent.click(button("Start over"));
-    expect(stored()).toEqual({ seen: [11], taps: [], limit: 5, rest: false });
-    expect(lines().slice(0, 2)).toEqual(["Here is a scenario to try.", "First 11."]);
+    const fresh = stored();
+    expect(fresh.seen).toHaveLength(1);
+    expect([11, 17, 4]).not.toContain(fresh.seen[0]);
+    expect(fresh.taps).toEqual([]);
+    expect(fresh.limit).toBe(5);
+    expect([...fresh.order].sort((a, b) => a - b)).toEqual(all);
+    expect(fresh.order.slice(-3)).toEqual([11, 17, 4]);
+    expect(lines().slice(0, 2)).toEqual(["Here is a scenario to try.", `First ${fresh.seen[0]}.`]);
     expect(button("Yes")).toBeInTheDocument();
     expect(mocks.rpc).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens a new visit on a card that is not in the recent list, twice over", async () => {
+    mocks.reduce = true;
+    const lately = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    for (let visit = 0; visit < 2; visit += 1) {
+      sessionStorage.clear();
+      localStorage.setItem(RECENT_KEY, JSON.stringify(lately));
+      await show();
+      expect(lately).not.toContain(firstLine());
+      expect(stored().seen).toEqual([firstLine()]);
+      cleanup();
+    }
+  });
+
+  it("notes each card shown on the device, numbers only and never more than ten", async () => {
+    mocks.reduce = true;
+    await show();
+    expect(recent()).toEqual([11]);
+    for (let card = 0; card < 5; card += 1) fireEvent.click(button("Skip this one"));
+    fireEvent.click(button("Keep going"));
+    for (let card = 0; card < 5; card += 1) fireEvent.click(button("Skip this one"));
+    fireEvent.click(button("Keep going"));
+    for (let card = 0; card < 2; card += 1) fireEvent.click(button("Skip this one"));
+    expect(recent()).toEqual(ORDER.slice(3, 13));
+    expect(recent().every((item) => typeof item === "number")).toBe(true);
+    expect(mocks.rpc).not.toHaveBeenCalled();
+    expect(mocks.pick.mock.calls.every(([call]) => !("recent" in (call as { data: object }).data))).toBe(true);
+  });
+
+  it("starts a new sitting on a different card once the old one is cleared, as Start here and Begin do", async () => {
+    mocks.reduce = true;
+    await show();
+    fireEvent.click(button("Skip this one"));
+    fireEvent.click(button("Yes"));
+    expect(stored().seen).toEqual([11, 17]);
+    cleanup();
+    clearPath();
+    expect(sessionStorage.getItem(PATH_KEY)).toBeNull();
+    await show();
+    expect([11, 17]).not.toContain(firstLine());
+    expect(stored().taps).toEqual([]);
+    expect(screen.queryByTestId("path-your-question")).toBeNull();
   });
 
   it("puts the cursor in the follow box for Ask your own", async () => {
@@ -219,7 +275,7 @@ describe("The question thread", () => {
     mocks.reduce = true;
     mocks.pick.mockResolvedValueOnce({ picked: [9], ai: true }).mockResolvedValueOnce({ picked: [11], ai: true });
     await show();
-    expect(mocks.pick).toHaveBeenCalledWith({ data: { topic_number: 11, candidates: PATH_ORDER.slice(1), trail: [] } });
+    expect(mocks.pick).toHaveBeenCalledWith({ data: { topic_number: 11, candidates: ORDER.slice(1), trail: [] } });
     fireEvent.click(button("Skip this one"));
     await settle();
     expect(lines()[1]).toBe("First 9.");
@@ -238,24 +294,62 @@ describe("The question thread", () => {
 });
 
 describe("The sitting rules", () => {
-  it("follows the standing order and never repeats a card", () => {
-    expect(PATH_ORDER).toEqual([11, 17, 4, 2, 5, 1, 3, 7, 6, 8, 9, 10, 12, 13, 14, 15, 16, 18, 19, 20]);
+  it("follows the sitting's own shuffle and never repeats a card", () => {
     let state = newSitting(all)!;
-    for (let step = 0; step < 40; step += 1) state = state.rest ? keepGoing(state, all, 11) : advance(state, all, state.seen[0]);
-    expect(state.seen).toEqual([...PATH_ORDER]);
+    const order = [...state.order];
+    for (let step = 0; step < 40; step += 1) state = state.rest ? keepGoing(state, all, order[0]) : advance(state, all, state.seen[0]);
+    expect(state.seen).toEqual(order);
     expect(new Set(state.seen).size).toBe(20);
     expect(state.rest).toBe(true);
     expect(keepGoing(state, all)).toEqual(state);
   });
 
+  it("has no fixed order: sittings differ, and the first card comes from the shuffle", async () => {
+    expect(Object.keys(await import("@/lib/path"))).not.toContain("PATH_ORDER");
+    const orders = new Set(Array.from({ length: 30 }, () => newSitting(all)!.order.join(",")));
+    expect(orders.size).toBeGreaterThan(1);
+    const firsts = new Set(Array.from({ length: 200 }, () => newSitting(all)!.seen[0]));
+    expect(firsts.size).toBeGreaterThan(5);
+    // The same roll gives the same shuffle, so the order comes from the roll and nothing else.
+    expect(shuffledOrder(all, [], () => 0)).toEqual(shuffledOrder(all, [], () => 0));
+    expect(shuffledOrder(all, [], () => 0)).not.toEqual(shuffledOrder(all, [], () => 0.999));
+  });
+
+  it("puts cards not shown recently first, with the most recently shown last", () => {
+    const lately = [3, 9, 14, 20];
+    for (let round = 0; round < 20; round += 1) {
+      const order = shuffledOrder(all, lately);
+      expect([...order].sort((a, b) => a - b)).toEqual(all);
+      expect(order.slice(-4)).toEqual(lately);
+      expect(lately).not.toContain(newSitting(all, lately)!.seen[0]);
+    }
+    expect(shuffledOrder([4, 2], [2, 4])).toEqual([2, 4]);
+  });
+
+  it("keeps the recent list to ten numbers, newest last, and drops anything else found there", () => {
+    for (let topic = 1; topic <= 14; topic += 1) recordShown(topic);
+    recordShown(7);
+    expect(readRecent()).toEqual([5, 6, 8, 9, 10, 11, 12, 13, 14, 7]);
+    recordShown(1); recordShown(2);
+    expect(readRecent()).toEqual([8, 9, 10, 11, 12, 13, 14, 7, 1, 2]);
+    recordShown(99); recordShown(2.5);
+    expect(readRecent()).toHaveLength(10);
+    localStorage.setItem(RECENT_KEY, JSON.stringify(["words", 4, { topic: 5 }, 4, 21, 6]));
+    expect(readRecent()).toEqual([4, 6]);
+    localStorage.setItem(RECENT_KEY, "not a list");
+    expect(readRecent()).toEqual([]);
+  });
+
   it("skips topics without a card and starts over from unusable stored state, old choices included", () => {
-    expect(newSitting([4, 2])!.seen).toEqual([4]);
+    expect([4, 2]).toContain(newSitting([4, 2])!.seen[0]);
     expect(newSitting([])).toBeNull();
-    expect(sanitizePath({ seen: [11, 11], taps: [], limit: 5, rest: false }, all)).toBeNull();
-    expect(sanitizePath({ seen: [11], taps: [{ topic: 11, choice: "typed words" }], limit: 5, rest: false }, all)).toBeNull();
-    for (const choice of ["familiar", "maybe", "not_really"]) expect(sanitizePath({ seen: [11], taps: [{ topic: 11, choice }], limit: 5, rest: false }, all)).toBeNull();
-    expect(sanitizePath({ seen: [11], taps: [{ topic: 11, choice: "yes" }], limit: 5, rest: false }, all)).not.toBeNull();
-    expect(sanitizePath({ seen: [11], taps: [], limit: 5, rest: false }, [1, 2])).toBeNull();
+    expect(sanitizePath({ seen: [11], taps: [], limit: 5, rest: false }, all)).toBeNull();
+    expect(sanitizePath({ order: [17, 4], seen: [11], taps: [], limit: 5, rest: false }, all)).toBeNull();
+    expect(sanitizePath({ order: ORDER, seen: [11, 11], taps: [], limit: 5, rest: false }, all)).toBeNull();
+    expect(sanitizePath({ order: ORDER, seen: [11], taps: [{ topic: 11, choice: "typed words" }], limit: 5, rest: false }, all)).toBeNull();
+    for (const choice of ["familiar", "maybe", "not_really"]) expect(sanitizePath({ order: ORDER, seen: [11], taps: [{ topic: 11, choice }], limit: 5, rest: false }, all)).toBeNull();
+    expect(sanitizePath({ order: ORDER, seen: [11], taps: [{ topic: 11, choice: "yes" }], limit: 5, rest: false }, all)).not.toBeNull();
+    expect(sanitizePath({ order: ORDER, seen: [11], taps: [], limit: 5, rest: false }, [1, 2])).toBeNull();
     expect(sanitizePath("words", all)).toBeNull();
   });
 

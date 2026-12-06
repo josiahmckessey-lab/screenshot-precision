@@ -11,7 +11,7 @@ import {
 } from "@/lib/brand";
 import { pick_next_doors } from "@/lib/next-doors.functions";
 import {
-  advance, currentCard, keepGoing, newSitting, noticed, PATH_MOMENT_MS, PATH_TYPING_MS, pathSlug, readPath, savePath, sceneLines, startOver, tapFor,
+  advance, currentCard, keepGoing, newSitting, noticed, PATH_MOMENT_MS, PATH_TYPING_MS, pathSlug, readPath, readRecent, recordShown, savePath, sceneLines, startOver, tapFor,
   unseenCards, withTap, type PathChoice, type PathHook, type PathState,
 } from "@/lib/path";
 import { readTrail } from "@/lib/trail";
@@ -93,7 +93,7 @@ export function QuestionPath({ hooks }: { hooks: readonly PathHook[] }) {
   const pick = useServerFn(pick_next_doors);
 
   useEffect(() => {
-    const start = readPath(available) ?? newSitting(available);
+    const start = readPath(available) ?? newSitting(available, readRecent());
     if (start) { savePath(start); setState(start); }
     // Read once: the cards do not change while the page is open.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -106,8 +106,10 @@ export function QuestionPath({ hooks }: { hooks: readonly PathHook[] }) {
   }, [moment]);
 
   const card = state ? currentCard(state) : 0;
+  // Each card shown is noted on the device, so the next sitting opens on a different one.
+  useEffect(() => { if (card) recordShown(card); }, [card]);
   // While a card is read, the existing picker is asked which unseen card to offer next.
-  // It receives topic numbers and tapped tokens only. Any failure means the standing order.
+  // It receives topic numbers and tapped tokens only. Any failure means the next card in the sitting's shuffle.
   useEffect(() => {
     if (!state || !card) return;
     const candidates = unseenCards(state, available);

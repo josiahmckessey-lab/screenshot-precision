@@ -24,6 +24,8 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: {
     return Object.assign(reply, { in: async () => ({ data: [], error: null }) });
   } }) }),
 } }));
+// A sitting with a known shuffle, so a test can name the card on screen.
+const seat = () => sessionStorage.setItem("gift-path-v1", JSON.stringify({ order: [11, 17, 4], seen: [11], taps: [], limit: 5, rest: false }));
 const ROWS = [11, 17, 4].map((n) => ({ topic_number: n, scene: `Scene ${n}.`, ask: `Ask ${n}?`, payoff: `Payoff ${n}.`, your_question: `Question ${n}?` }));
 // Asking for less motion shows every thread line at once.
 const standardMedia = window.matchMedia;
@@ -42,7 +44,7 @@ const flat = (text: string | null | undefined) => (text ?? "").replace(/\s+/g, "
 
 describe("Home and About welcome paragraph", () => {
   it("shows the question thread on the questions page with the small line, the quiet links and the follow box, and no card box or lamp", async () => {
-    cards.rows = ROWS;
+    cards.rows = ROWS; seat();
     lessMotion();
     localStorage.setItem("daybreak-adult-v1", "true");
     localStorage.setItem(WELCOME_DONE_KEY, "done");
@@ -96,7 +98,7 @@ describe("Home and About welcome paragraph", () => {
   });
 
   it("resumes the same sitting when the questions page is opened again", async () => {
-    cards.rows = ROWS;
+    cards.rows = ROWS; seat();
     lessMotion();
     await open("/questions");
     await screen.findByText("Scene 11.");
@@ -112,6 +114,28 @@ describe("Home and About welcome paragraph", () => {
     await open("/questions");
     await screen.findByText("Scene 17.");
     expect(screen.queryByText("Scene 11.")).toBeNull();
+  });
+
+  it("starts a new sitting on a different card from Start here, even with a card left half answered", async () => {
+    cards.rows = ROWS; seat();
+    lessMotion();
+    await open("/questions");
+    await screen.findByText("Scene 11.");
+    fireEvent.click(screen.getByRole("button", { name: "Yes" }));
+    await screen.findByText("Question 11?");
+    expect(JSON.parse(sessionStorage.getItem("gift-path-v1")!).taps).toEqual([{ topic: 11, choice: "yes" }]);
+    cleanup();
+    const router = await open("/home");
+    fireEvent.click(await screen.findByRole("link", { name: "Start here" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/questions"));
+    await screen.findByTestId("path-thread");
+    expect(screen.queryByText("Scene 11.")).toBeNull();
+    expect(screen.queryByText("Question 11?")).toBeNull();
+    const fresh = JSON.parse(sessionStorage.getItem("gift-path-v1")!);
+    expect(fresh.taps).toEqual([]);
+    expect(fresh.seen).toHaveLength(1);
+    expect([17, 4]).toContain(fresh.seen[0]);
+    expect(JSON.parse(localStorage.getItem("gift-recent-v1")!)).toEqual([11, fresh.seen[0]]);
   });
 
   it("has a quiet replay link under the questions that clears the welcome key", async () => {

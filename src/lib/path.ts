@@ -1,16 +1,18 @@
-// The question path on the home: one card at a time. The sitting (cards seen and taps) is kept
-// in session storage only, so it is gone when the tab closes. A tap sends a topic number and one
-// of two fixed choices to a counter, with no words and no identity.
+// The question path: one card at a time. The sitting (its shuffled order, cards seen and taps) is
+// kept in session storage only, so it is gone when the tab closes. The last few card numbers shown
+// stay in local storage so a new sitting opens on a card not shown lately. A tap sends a topic
+// number and one of two fixed choices to a counter, with no words and no identity.
 export const PATH_KEY = "gift-path-v1";
-export const PATH_ORDER: readonly number[] = [11, 17, 4, 2, 5, 1, 3, 7, 6, 8, 9, 10, 12, 13, 14, 15, 16, 18, 19, 20];
+export const RECENT_KEY = "gift-recent-v1";
+export const RECENT_MAX = 10;
 export const PATH_SITTING = 5;
 export const PATH_MOMENT_MS = 1800;
 export const PATH_TYPING_MS = 600;
 export const PATH_CHOICES = ["yes", "no"] as const;
 export type PathChoice = (typeof PATH_CHOICES)[number];
 export type PathTap = { topic: number; choice: PathChoice };
-/** `seen` holds the cards shown this sitting in order, and its last entry is the card on screen. */
-export type PathState = { seen: number[]; taps: PathTap[]; limit: number; rest: boolean };
+/** `order` is this sitting's shuffle. `seen` holds the cards shown in order, and its last entry is the card on screen. */
+export type PathState = { order: number[]; seen: number[]; taps: PathTap[]; limit: number; rest: boolean };
 export type PathHook = { topic_number: number; scene: string; payoff: string | null; your_question: string };
 
 const isTopic = (value: unknown): value is number => typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= 20;
@@ -18,14 +20,44 @@ const isChoice = (value: unknown): value is PathChoice => typeof value === "stri
 
 export const pathSlug = (topic: number) => `topic-${String(topic).padStart(2, "0")}`;
 
-/** Cards not yet shown this sitting, in the standing order, limited to topics that have a card. */
+/** Cards not yet shown this sitting, in the sitting's own shuffled order, limited to topics that have a card. */
 export function unseenCards(state: PathState, available: readonly number[]): number[] {
-  return PATH_ORDER.filter((topic) => available.includes(topic) && !state.seen.includes(topic));
+  return state.order.filter((topic) => available.includes(topic) && !state.seen.includes(topic));
 }
 
-export function newSitting(available: readonly number[]): PathState | null {
-  const first = PATH_ORDER.find((topic) => available.includes(topic));
-  return first === undefined ? null : { seen: [first], taps: [], limit: PATH_SITTING, rest: false };
+/** The last card numbers shown on this device, oldest first. Numbers only, and never sent anywhere. */
+export function readRecent(storage?: Storage): number[] {
+  try {
+    const value: unknown = JSON.parse((storage ?? localStorage).getItem(RECENT_KEY) ?? "[]");
+    if (!Array.isArray(value)) return [];
+    return [...new Set(value.filter(isTopic))].slice(-RECENT_MAX);
+  } catch { return []; }
+}
+
+/** Notes a card as shown, newest last, keeping only the last ten. */
+export function recordShown(topic: number, storage?: Storage) {
+  if (!isTopic(topic)) return;
+  try {
+    const next = [...readRecent(storage).filter((item) => item !== topic), topic].slice(-RECENT_MAX);
+    (storage ?? localStorage).setItem(RECENT_KEY, JSON.stringify(next));
+  } catch { /* Blocked storage only means the next sitting may open on a familiar card. */ }
+}
+
+/** A fresh shuffle of the cards, with those not shown recently first and the most recently shown last. */
+export function shuffledOrder(available: readonly number[], recent: readonly number[] = [], random: () => number = Math.random): number[] {
+  const cards = [...new Set(available.filter(isTopic))];
+  for (let index = cards.length - 1; index > 0; index -= 1) {
+    const swap = Math.min(index, Math.max(0, Math.floor(random() * (index + 1))));
+    [cards[index], cards[swap]] = [cards[swap]!, cards[index]!];
+  }
+  const lately = cards.filter((topic) => recent.includes(topic)).sort((a, b) => recent.indexOf(a) - recent.indexOf(b));
+  return [...cards.filter((topic) => !recent.includes(topic)), ...lately];
+}
+
+export function newSitting(available: readonly number[], recent: readonly number[] = [], random?: () => number): PathState | null {
+  const order = shuffledOrder(available, recent, random);
+  const first = order[0];
+  return first === undefined ? null : { order, seen: [first], taps: [], limit: PATH_SITTING, rest: false };
 }
 
 /** Null for anything that is not a usable sitting, so a fresh one starts instead. */
@@ -35,8 +67,11 @@ export function sanitizePath(value: unknown, available: readonly number[]): Path
   const seen = input["seen"];
   const taps = input["taps"];
   const limit = input["limit"];
+  const order = input["order"];
+  // A sitting saved before the shuffle has no order of its own, so a fresh one starts.
+  if (!Array.isArray(order) || !order.every(isTopic) || new Set(order).size !== order.length) return null;
   if (!Array.isArray(seen) || seen.length === 0 || !seen.every(isTopic) || new Set(seen).size !== seen.length) return null;
-  if (!seen.every((topic) => available.includes(topic))) return null;
+  if (!seen.every((topic) => available.includes(topic) && order.includes(topic))) return null;
   if (typeof limit !== "number" || !Number.isInteger(limit) || limit < PATH_SITTING || limit % PATH_SITTING !== 0 || seen.length > limit) return null;
   if (!Array.isArray(taps)) return null;
   const kept: PathTap[] = [];
@@ -46,7 +81,7 @@ export function sanitizePath(value: unknown, available: readonly number[]): Path
     if (!isTopic(topic) || !isChoice(choice) || !seen.includes(topic) || kept.some((item) => item.topic === topic)) return null;
     kept.push({ topic, choice });
   }
-  return { seen: [...seen], taps: kept, limit, rest: input["rest"] === true };
+  return { order: [...order], seen: [...seen], taps: kept, limit, rest: input["rest"] === true };
 }
 
 export function readPath(available: readonly number[], storage?: Storage): PathState | null {
@@ -66,7 +101,7 @@ export function withTap(state: PathState, topic: number, choice: PathChoice): Pa
   return tapFor(state, topic) ? state : { ...state, taps: [...state.taps, { topic, choice }] };
 }
 
-/** The suggested card is used only when it has not been shown yet; otherwise the next unseen card in order. */
+/** The suggested card is used only when it has not been shown yet; otherwise the next unseen card in the sitting's shuffle. */
 export function nextCard(state: PathState, available: readonly number[], suggested?: number | null): number | null {
   const open = unseenCards(state, available);
   if (suggested != null && open.includes(suggested)) return suggested;
@@ -97,10 +132,15 @@ export function sceneLines(scene: string): string[] {
   return scene.split(/(?<=[.!?])\s+/).map((line) => line.trim()).filter(Boolean);
 }
 
-/** Starts the sitting again at the first card. */
-export function startOver(available: readonly number[], storage?: Storage): PathState | null {
+/** Drops the sitting, so the questions page opens a new one. Used by Start here and the welcome Begin links. */
+export function clearPath(storage?: Storage) {
   try { (storage ?? sessionStorage).removeItem(PATH_KEY); } catch { /* Nothing to clear. */ }
-  const fresh = newSitting(available);
+}
+
+/** Starts a new sitting with a new shuffle, opening on a card not shown lately. */
+export function startOver(available: readonly number[], storage?: Storage): PathState | null {
+  clearPath(storage);
+  const fresh = newSitting(available, readRecent());
   if (fresh) savePath(fresh, storage);
   return fresh;
 }

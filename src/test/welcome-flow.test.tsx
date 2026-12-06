@@ -76,8 +76,10 @@ describe("The welcome flow", () => {
     const begin = link(WELCOME_BEGIN);
     expect(begin).toHaveAttribute("href", "/questions");
     expect(welcomeDone()).toBe(false);
+    sessionStorage.setItem("gift-path-v1", JSON.stringify({ order: [11, 17], seen: [11], taps: [], limit: 5, rest: false }));
     fireEvent.click(begin);
     expect(localStorage.getItem(WELCOME_DONE_KEY)).toBe("done");
+    expect(sessionStorage.getItem("gift-path-v1")).toBeNull();
   });
 
   it("runs the no path as no1, no2, then the questions page", () => {
