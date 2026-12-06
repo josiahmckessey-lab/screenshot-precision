@@ -85,16 +85,17 @@ describe("Home and About welcome paragraph", () => {
     await waitFor(() => expect(router.state.location.pathname).toBe("/examples"));
   });
 
-  it("sends / to the welcome on a first visit and to the questions once the welcome is done", async () => {
-    cards.rows = ROWS;
+  it("sends / to the welcome on a first visit", async () => {
     const first = await open("/");
     await waitFor(() => expect(first.state.location.pathname).toBe("/welcome"));
     expect(first.state.location.search).toEqual({ s: "welcome" });
-    cleanup();
+  });
+
+  it("sends / to home once the welcome is done", async () => {
     localStorage.setItem(WELCOME_DONE_KEY, "done");
     const later = await open("/");
-    await waitFor(() => expect(later.state.location.pathname).toBe("/questions"));
-    expect(screen.queryByTestId("home-page")).toBeNull();
+    await waitFor(() => expect(later.state.location.pathname).toBe("/home"));
+    expect(await screen.findByTestId("home-page")).toBeInTheDocument();
   });
 
   it("resumes the same sitting when the questions page is opened again", async () => {

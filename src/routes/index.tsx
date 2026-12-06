@@ -19,11 +19,11 @@ export const Route = createFileRoute("/")({
 });
 
 // "/" never shows a page of its own. The answer is on the device, so it is read after the page loads:
-// the welcome on a first visit, the questions after it.
+// the welcome on a first visit, the home after it.
 function Start() {
   const navigate = useNavigate();
   useEffect(() => {
-    if (welcomeDone()) void navigate({ to: "/questions", replace: true });
+    if (welcomeDone()) void navigate({ to: "/home", replace: true });
     else void navigate({ to: "/welcome", search: { s: "welcome" }, replace: true });
   }, [navigate]);
   return null;
