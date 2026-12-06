@@ -134,7 +134,7 @@ function FollowBar({ pathname, collapsed }: { pathname: string; collapsed: boole
     // The welcome screens take two plain commands, and send anything else to the sorter as a new question.
     const welcome = pathname === "/welcome";
     const command = welcome ? welcomeCommand(line) : null;
-    if (command === "home") { setText(""); markWelcomeDone(); await navigate({ to: "/" }); return; }
+    if (command === "home") { setText(""); markWelcomeDone(); await navigate({ to: "/home" }); return; }
     if (command === "sources") { setText(""); await navigate({ to: "/references" }); return; }
     const intents = getFollowTarget()?.intents ?? [];
     const rule = ruleIntent(line);

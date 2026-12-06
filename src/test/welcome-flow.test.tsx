@@ -63,7 +63,7 @@ describe("The welcome flow", () => {
     for (const old of ["yes3", "yes4", "no3", "no4"]) expect(validateWelcomeSearch({ s: old })).toEqual({ s: "welcome" });
   });
 
-  it("runs the yes path as invite, yes1, yes2, then the card on the home", () => {
+  it("runs the yes path as invite, yes1, yes2, then the questions page", () => {
     show("invite");
     expect(link("Yes")).toHaveAttribute("href", "/welcome?s=yes1");
     cleanup(); show("yes1");
@@ -74,13 +74,13 @@ describe("The welcome flow", () => {
     expect(screen.getByText(WELCOME_YES2_TEXT)).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Next" })).toBeNull();
     const begin = link(WELCOME_BEGIN);
-    expect(begin).toHaveAttribute("href", "/");
+    expect(begin).toHaveAttribute("href", "/questions");
     expect(welcomeDone()).toBe(false);
     fireEvent.click(begin);
     expect(localStorage.getItem(WELCOME_DONE_KEY)).toBe("done");
   });
 
-  it("runs the no path as no1, no2, then the card on the home", () => {
+  it("runs the no path as no1, no2, then the questions page", () => {
     show("invite");
     expect(link("No")).toHaveAttribute("href", "/welcome?s=no1");
     cleanup(); show("no1");
@@ -93,7 +93,7 @@ describe("The welcome flow", () => {
     expect(screen.getByText(WELCOME_NO2_TEXT)).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Next" })).toBeNull();
     const begin = link("Begin");
-    expect(begin).toHaveAttribute("href", "/");
+    expect(begin).toHaveAttribute("href", "/questions");
     fireEvent.click(begin);
     expect(localStorage.getItem(WELCOME_DONE_KEY)).toBe("done");
     expect(mocks.from).not.toHaveBeenCalled();
@@ -112,7 +112,7 @@ describe("The welcome flow", () => {
     show("no_soft");
     expect(screen.getByText("That is fine. The door stays open.")).toBeInTheDocument();
     const home = link("Look around");
-    expect(home).toHaveAttribute("href", "/");
+    expect(home).toHaveAttribute("href", "/home");
     expect(welcomeDone()).toBe(false);
     fireEvent.click(home);
     expect(localStorage.getItem(WELCOME_DONE_KEY)).toBe("done");
@@ -121,7 +121,7 @@ describe("The welcome flow", () => {
   it("reaches the home from Skip and remembers the welcome was seen", () => {
     show("yes1");
     const skip = link(WELCOME_SKIP);
-    expect(skip).toHaveAttribute("href", "/");
+    expect(skip).toHaveAttribute("href", "/home");
     fireEvent.click(skip);
     expect(localStorage.getItem(WELCOME_DONE_KEY)).toBe("done");
   });

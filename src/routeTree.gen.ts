@@ -14,11 +14,13 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AskRouteImport } from './routes/ask'
 import { Route as ExamplesRouteImport } from './routes/examples'
 import { Route as GuideRouteImport } from './routes/guide'
+import { Route as HomeRouteImport } from './routes/home'
 import { Route as HowRouteImport } from './routes/how'
 import { Route as IdeasRouteImport } from './routes/ideas'
 import { Route as InstallRouteImport } from './routes/install'
 import { Route as ManifestDotwebmanifestRouteImport } from './routes/manifest[.]webmanifest'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as QuestionsRouteImport } from './routes/questions'
 import { Route as ReferencesRouteImport } from './routes/references'
 import { Route as SafetyRouteImport } from './routes/safety'
 import { Route as WalkRouteImport } from './routes/walk'
@@ -54,6 +56,11 @@ const GuideRoute = GuideRouteImport.update({
   path: '/guide',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HomeRoute = HomeRouteImport.update({
+  id: '/home',
+  path: '/home',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HowRoute = HowRouteImport.update({
   id: '/how',
   path: '/how',
@@ -77,6 +84,11 @@ const ManifestDotwebmanifestRoute = ManifestDotwebmanifestRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QuestionsRoute = QuestionsRouteImport.update({
+  id: '/questions',
+  path: '/questions',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReferencesRoute = ReferencesRouteImport.update({
@@ -131,11 +143,13 @@ export interface FileRoutesByFullPath {
   '/ask': typeof AskRoute
   '/examples': typeof ExamplesRoute
   '/guide': typeof GuideRoute
+  '/home': typeof HomeRoute
   '/how': typeof HowRoute
   '/ideas': typeof IdeasRoute
   '/install': typeof InstallRoute
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/privacy': typeof PrivacyRoute
+  '/questions': typeof QuestionsRoute
   '/references': typeof ReferencesRoute
   '/safety': typeof SafetyRoute
   '/walk': typeof WalkRoute
@@ -152,11 +166,13 @@ export interface FileRoutesByTo {
   '/ask': typeof AskRoute
   '/examples': typeof ExamplesRoute
   '/guide': typeof GuideRoute
+  '/home': typeof HomeRoute
   '/how': typeof HowRoute
   '/ideas': typeof IdeasRoute
   '/install': typeof InstallRoute
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/privacy': typeof PrivacyRoute
+  '/questions': typeof QuestionsRoute
   '/references': typeof ReferencesRoute
   '/safety': typeof SafetyRoute
   '/walk': typeof WalkRoute
@@ -174,11 +190,13 @@ export interface FileRoutesById {
   '/ask': typeof AskRoute
   '/examples': typeof ExamplesRoute
   '/guide': typeof GuideRoute
+  '/home': typeof HomeRoute
   '/how': typeof HowRoute
   '/ideas': typeof IdeasRoute
   '/install': typeof InstallRoute
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/privacy': typeof PrivacyRoute
+  '/questions': typeof QuestionsRoute
   '/references': typeof ReferencesRoute
   '/safety': typeof SafetyRoute
   '/walk': typeof WalkRoute
@@ -197,11 +215,13 @@ export interface FileRouteTypes {
     | '/ask'
     | '/examples'
     | '/guide'
+    | '/home'
     | '/how'
     | '/ideas'
     | '/install'
     | '/manifest.webmanifest'
     | '/privacy'
+    | '/questions'
     | '/references'
     | '/safety'
     | '/walk'
@@ -218,11 +238,13 @@ export interface FileRouteTypes {
     | '/ask'
     | '/examples'
     | '/guide'
+    | '/home'
     | '/how'
     | '/ideas'
     | '/install'
     | '/manifest.webmanifest'
     | '/privacy'
+    | '/questions'
     | '/references'
     | '/safety'
     | '/walk'
@@ -239,11 +261,13 @@ export interface FileRouteTypes {
     | '/ask'
     | '/examples'
     | '/guide'
+    | '/home'
     | '/how'
     | '/ideas'
     | '/install'
     | '/manifest.webmanifest'
     | '/privacy'
+    | '/questions'
     | '/references'
     | '/safety'
     | '/walk'
@@ -261,11 +285,13 @@ export interface RootRouteChildren {
   AskRoute: typeof AskRoute
   ExamplesRoute: typeof ExamplesRoute
   GuideRoute: typeof GuideRoute
+  HomeRoute: typeof HomeRoute
   HowRoute: typeof HowRoute
   IdeasRoute: typeof IdeasRoute
   InstallRoute: typeof InstallRoute
   ManifestDotwebmanifestRoute: typeof ManifestDotwebmanifestRoute
   PrivacyRoute: typeof PrivacyRoute
+  QuestionsRoute: typeof QuestionsRoute
   ReferencesRoute: typeof ReferencesRoute
   SafetyRoute: typeof SafetyRoute
   WalkRoute: typeof WalkRoute
@@ -314,6 +340,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuideRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/home': {
+      id: '/home'
+      path: '/home'
+      fullPath: '/home'
+      preLoaderRoute: typeof HomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/how': {
       id: '/how'
       path: '/how'
@@ -347,6 +380,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/questions': {
+      id: '/questions'
+      path: '/questions'
+      fullPath: '/questions'
+      preLoaderRoute: typeof QuestionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/references': {
@@ -421,11 +461,13 @@ const rootRouteChildren: RootRouteChildren = {
   AskRoute: AskRoute,
   ExamplesRoute: ExamplesRoute,
   GuideRoute: GuideRoute,
+  HomeRoute: HomeRoute,
   HowRoute: HowRoute,
   IdeasRoute: IdeasRoute,
   InstallRoute: InstallRoute,
   ManifestDotwebmanifestRoute: ManifestDotwebmanifestRoute,
   PrivacyRoute: PrivacyRoute,
+  QuestionsRoute: QuestionsRoute,
   ReferencesRoute: ReferencesRoute,
   SafetyRoute: SafetyRoute,
   WalkRoute: WalkRoute,

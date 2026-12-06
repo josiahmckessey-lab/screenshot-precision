@@ -376,7 +376,7 @@ describe("The follow along box on the welcome screens", () => {
   it.each(["skip", "Skip this."])("goes to the home for %s, marks the welcome as seen and makes no call", async (line) => {
     show("/welcome");
     await send(line);
-    expect(mocks.navigate).toHaveBeenCalledWith({ to: "/" });
+    expect(mocks.navigate).toHaveBeenCalledWith({ to: "/home" });
     expect(localStorage.getItem(WELCOME_DONE_KEY)).toBe("done");
     expect(mocks.route).not.toHaveBeenCalled();
     expect(mocks.sort).not.toHaveBeenCalled();
@@ -394,7 +394,7 @@ describe("The follow along box on the welcome screens", () => {
   it("does not treat skip as a command away from the welcome screens", async () => {
     show("/about");
     await send("skip");
-    expect(mocks.navigate).not.toHaveBeenCalledWith({ to: "/" });
+    expect(mocks.navigate).not.toHaveBeenCalledWith({ to: "/home" });
     expect(localStorage.getItem(WELCOME_DONE_KEY)).toBeNull();
   });
 

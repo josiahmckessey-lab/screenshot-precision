@@ -24,6 +24,6 @@ function HowPage() {
   return <AppShell><article className="space-y-6 py-8">
     <h1 className="text-4xl leading-tight">{HOW_TITLE}</h1>
     <p className="font-display text-lg leading-relaxed">{HOW_TEXT}</p>
-    <div className="pt-2"><Button asChild className="min-h-12 px-6 text-base"><Link to="/">{HOW_BACK}</Link></Button></div>
+    <div className="pt-2"><Button asChild className="min-h-12 px-6 text-base"><Link to="/questions">{HOW_BACK}</Link></Button></div>
   </article></AppShell>;
 }

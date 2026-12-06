@@ -17,6 +17,9 @@ export function Wordmark({ showLamp = true }: { showLamp?: boolean } = {}) {
   );
 }
 
+// Home, the questions and the redirect at "/" have no Back link: the lamp and the menu lead home.
+const NO_BACK = ["/", "/home", "/questions"];
+
 // The top bar holds the lamp (inner pages), the crisis help link and the menu. Pages show only their own content below it.
 // `bare` is the blank screen before the device answer is read; `hideMenu` is the welcome before the 18 or older answer.
 export function AppShell({ children, hideBack = false, bare = false, hideMenu = false, hideFollow = false }: { children: ReactNode; hideBack?: boolean; bare?: boolean; hideMenu?: boolean; hideFollow?: boolean }) {
@@ -24,8 +27,8 @@ export function AppShell({ children, hideBack = false, bare = false, hideMenu = 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-6 pb-[calc(2.5rem+var(--follow-bar,0px))] pt-[max(1.25rem,env(safe-area-inset-top))]">
       <header className="flex h-[71.8px] shrink-0 items-center gap-2 py-3">
-        {pathname !== "/" && (
-          <Link to="/" aria-label={`${APP_NAME} home`} className="inline-flex items-center">
+        {pathname !== "/" && pathname !== "/home" && (
+          <Link to="/home" aria-label={`${APP_NAME} home`} className="inline-flex items-center">
             <LampMark />
           </Link>
         )}
@@ -36,7 +39,7 @@ export function AppShell({ children, hideBack = false, bare = false, hideMenu = 
           </div>
         )}
       </header>
-      {!hideBack && pathname !== "/" && <div className="flex justify-start"><BackButton /></div>}
+      {!hideBack && !NO_BACK.includes(pathname) && <div className="flex justify-start"><BackButton /></div>}
       <main className="flex flex-1 flex-col">
         <div key={pathname} className="page-enter flex flex-1 flex-col">
           {children}

@@ -24,7 +24,7 @@ export const Route = createFileRoute("/safety")({
           number. When it is safe, moving away from immediate danger and reaching out to a trusted
           person can help.
         </p>
-        <Link to="/" className="underline underline-offset-4">{BACK_TO_LIBRARY}</Link>
+        <Link to="/home" className="underline underline-offset-4">{BACK_TO_LIBRARY}</Link>
       </div>
     </AppShell>
   ),

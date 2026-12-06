@@ -22,7 +22,7 @@ export function renderErrorPage(): string {
       <p>Something went wrong. Try refreshing, or return to the home screen.</p>
       <div class="actions">
         <button class="primary" onclick="location.reload()">Try again</button>
-        <a class="secondary" href="/">Go home</a>
+        <a class="secondary" href="/home">Go home</a>
       </div>
     </div>
   </body>

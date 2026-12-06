@@ -1,10 +1,10 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createMemoryHistory, createRouter, Outlet, RouterProvider } from "@tanstack/react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { routeTree } from "@/routeTree.gen";
-import { WELCOME_TEXT, WELCOME_TEXT_START, WHY_PARAGRAPHS } from "@/content/about";
-import { WELCOME_QUOTE } from "@/lib/brand";
+import { WELCOME_TEXT, WHY_PARAGRAPHS } from "@/content/about";
+import { HOME_ABOUT } from "@/lib/brand";
 import { MIN_WAIT_MS, saveKept } from "@/lib/kept";
 import { WELCOME_DONE_KEY } from "@/lib/welcome";
 import type { ReactNode } from "react";
@@ -13,7 +13,7 @@ vi.mock("@/components/app/QuestionBox", () => ({ QuestionBox: () => <div data-te
 const kept = vi.hoisted(() => ({ load: vi.fn() }));
 vi.mock("@/lib/match-topics.functions", async (original) => ({ ...(await original<typeof import("@/lib/match-topics.functions")>()), getKeptTopic: kept.load }));
 vi.mock("streamdown", () => ({ Streamdown: ({ children }: { children: ReactNode }) => <div>{children}</div> }));
-// The question cards are read from library_hooks; an error there means the three doors show.
+// The question cards are read from library_hooks; an error there sends the questions page to the examples.
 const cards = vi.hoisted(() => ({ rows: null as null | { topic_number: number; scene: string; ask: string; payoff: string; your_question: string }[], rpc: vi.fn() }));
 vi.mock("@/lib/next-doors.functions", () => ({ pick_next_doors: vi.fn(async () => ({ picked: [], ai: false })) }));
 vi.mock("@tanstack/react-start", async (original) => ({ ...(await original<typeof import("@tanstack/react-start")>()), useServerFn: (fn: unknown) => fn }));
@@ -36,16 +36,17 @@ async function open(path: string) {
   const router = createRouter({ routeTree, context: { queryClient }, history: createMemoryHistory({ initialEntries: [path] }) });
   await router.load();
   render(<QueryClientProvider client={queryClient}><RouterProvider router={router} /></QueryClientProvider>);
+  return router;
 }
 const flat = (text: string | null | undefined) => (text ?? "").replace(/\s+/g, " ");
 
 describe("Home and About welcome paragraph", () => {
-  it("shows the question thread on home with the small line, the quiet links and the follow box, and no card box or lamp", async () => {
+  it("shows the question thread on the questions page with the small line, the quiet links and the follow box, and no card box or lamp", async () => {
     cards.rows = ROWS;
     lessMotion();
     localStorage.setItem("daybreak-adult-v1", "true");
     localStorage.setItem(WELCOME_DONE_KEY, "done");
-    await open("/");
+    await open("/questions");
     const thread = await screen.findByTestId("path-thread");
     const main = thread.closest("main") ?? document.body;
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("The Gift");
@@ -54,7 +55,7 @@ describe("Home and About welcome paragraph", () => {
     expect(screen.getByTestId("path-card").className).not.toContain("border");
     expect(main.textContent).toContain("Nothing here is graded.");
     expect(main.textContent).not.toContain("Ask 11?");
-    expect(screen.queryByTestId("home-doors")).toBeNull();
+    expect(screen.queryByTestId("home-page")).toBeNull();
     expect(main.querySelector("textarea")).toBeNull();
     expect(Array.from(screen.getByTestId("path-links").children).map((item) => item.textContent)).toEqual(["Skip this one", "Ask your own", "Explore", "Start over"]);
     const box = await screen.findByTestId("follow-box");
@@ -74,66 +75,73 @@ describe("Home and About welcome paragraph", () => {
     await open("/how");
     const heading = await screen.findByRole("heading", { level: 1, name: "How this works" });
     expect(heading.nextElementSibling?.textContent).toBe("The library asks you the questions. You say whether each one makes sense, and it answers with one plain thing researchers have found. Under each answer is a picture, a way to look closer, and the sources, so you can go as deep as you like. Nothing is graded and nothing here is a diagnosis. You can skip any card, ask your own question in the box, or explore the whole list from the menu.");
-    expect(screen.getByRole("link", { name: "Back to the questions" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Back to the questions" })).toHaveAttribute("href", "/questions");
   });
 
-  it("falls back to the three door cards on home when the question cards cannot be read", async () => {
-    await open("/");
-    await screen.findByTestId("home-doors");
-    const heading = screen.getByRole("heading", { level: 1 });
-    const main = heading.closest("main") ?? document.body;
-    expect(screen.queryByTestId("question-box")).toBeNull();
-    expect(main.querySelector("textarea")).toBeNull();
-    expect(flat(main.textContent)).not.toContain(WELCOME_TEXT_START.trim());
-    expect(flat(main.textContent)).not.toContain(WELCOME_QUOTE);
-    const doors = [
-      ["Ask a question", "Put one in your own words.", "/ask"],
-      ["Be curious", "Pick one that catches you.", "/examples"],
-      ["Why questions?", "A short reason to ask at all.", "/why"],
-    ] as const;
-    const links = Array.from(main.querySelectorAll("nav a"));
-    expect(links.map((a) => a.getAttribute("href"))).toEqual(doors.map((d) => d[2]));
-    links.forEach((link, i) => {
-      expect(link.className).toContain("min-h-[64px]");
-      expect(link.textContent).toBe(`${doors[i]![0]}${doors[i]![1]}`);
-      expect(link.querySelector("svg")).toBeInTheDocument();
-    });
-    expect(screen.queryByRole("link", { name: "Walk the whole path" })).toBeNull();
-    expect(screen.queryByRole("link", { name: "Try a few of these" })).toBeNull();
-    expect(screen.queryByRole("contentinfo")).toBeNull();
-    for (const name of ["About", "Privacy", "Sources", "Find a guide"]) expect(screen.queryByRole("link", { name })).toBeNull();
-    expect(screen.queryByText("This library is not professional care or crisis care.")).toBeNull();
+  it("sends the questions page to the examples when the question cards cannot be read", async () => {
+    const router = await open("/questions");
+    await waitFor(() => expect(router.state.location.pathname).toBe("/examples"));
   });
 
-  it("has a quiet replay link under the doors that clears the welcome key", async () => {
+  it("sends / to the welcome on a first visit and to the questions once the welcome is done", async () => {
+    cards.rows = ROWS;
+    const first = await open("/");
+    await waitFor(() => expect(first.state.location.pathname).toBe("/welcome"));
+    expect(first.state.location.search).toEqual({ s: "welcome" });
+    cleanup();
     localStorage.setItem(WELCOME_DONE_KEY, "done");
-    await open("/");
-    await screen.findByTestId("home-doors");
+    const later = await open("/");
+    await waitFor(() => expect(later.state.location.pathname).toBe("/questions"));
+    expect(screen.queryByTestId("home-page")).toBeNull();
+  });
+
+  it("resumes the same sitting when the questions page is opened again", async () => {
+    cards.rows = ROWS;
+    lessMotion();
+    await open("/questions");
+    await screen.findByText("Scene 11.");
+    fireEvent.click(screen.getByRole("button", { name: "Skip this one" }));
+    await screen.findByText("Scene 17.");
+    const kept = sessionStorage.getItem("gift-path-v1");
+    expect(kept).toBeTruthy();
+    cleanup();
+    await open("/home");
+    await screen.findByTestId("home-page");
+    expect(sessionStorage.getItem("gift-path-v1")).toBe(kept);
+    cleanup();
+    await open("/questions");
+    await screen.findByText("Scene 17.");
+    expect(screen.queryByText("Scene 11.")).toBeNull();
+  });
+
+  it("has a quiet replay link under the questions that clears the welcome key", async () => {
+    cards.rows = ROWS;
+    lessMotion();
+    localStorage.setItem(WELCOME_DONE_KEY, "done");
+    await open("/questions");
+    const thread = await screen.findByTestId("path-thread");
     const replay = screen.getByRole("link", { name: "Replay the welcome" });
-    const nav = replay.closest("main")?.querySelector("nav");
-    expect(nav).toBeTruthy();
-    expect(nav!.contains(replay)).toBe(false);
-    expect(nav!.compareDocumentPosition(replay) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(replay.getAttribute("href")).toContain("/welcome");
+    expect(thread.compareDocumentPosition(replay) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(replay.getAttribute("href")).toBe("/welcome?s=welcome");
     fireEvent.click(replay);
     expect(localStorage.getItem(WELCOME_DONE_KEY)).toBeNull();
   });
 
-  it("shows the check back above the doors when a kept item is old enough", async () => {
+  it("shows the check back under the home text when a kept item is old enough", async () => {
     kept.load.mockResolvedValue({ try_text: "A stored small thing" });
     saveKept({ slug: "topic-10", title: "A topic", at: Date.now() - MIN_WAIT_MS });
-    await open("/");
+    await open("/home");
     const small = await screen.findByText("A stored small thing");
-    const invitation = screen.getByText("Nothing here is graded.");
-    const door = screen.getByRole("link", { name: /Ask a question/ });
-    expect(invitation.compareDocumentPosition(small) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(small.compareDocumentPosition(door) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const about = screen.getByText(HOME_ABOUT);
+    const start = screen.getByRole("link", { name: "Start here" });
+    expect(about.compareDocumentPosition(small) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(small.compareDocumentPosition(start) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("shows no check back on home for a recently kept item", async () => {
     saveKept({ slug: "topic-10", title: "A topic", at: Date.now() });
-    await open("/");
-    await screen.findByRole("link", { name: /Why questions\?/ });
+    await open("/home");
+    await screen.findByRole("link", { name: "Start here" });
     expect(kept.load).not.toHaveBeenCalled();
   });
 
@@ -160,22 +168,40 @@ describe("Home and About welcome paragraph", () => {
     expect(screen.getByRole("link", { name: "The Gift home" })).toBeInTheDocument();
   });
 
-  it("shows the app name heading and short invitation below the lamp on the doors home", async () => {
-    await open("/");
-    await screen.findByTestId("home-doors");
-    const heading = screen.getByRole("heading", { level: 1 });
-    expect(heading.textContent).toBe("The Gift");
-    const main = heading.closest("main") ?? document.body;
-    expect(flat(main.textContent)).not.toContain("Welcome to");
-    expect(flat(main.textContent)).not.toContain("Come in.");
-    expect(heading.nextElementSibling?.textContent).toBe("Nothing here is graded.");
-    const lamp = main.querySelector('svg[role="img"]');
-    expect(lamp).toBeInTheDocument();
-    expect(lamp?.compareDocumentPosition(heading) && lamp.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  it("shows the home page as the lamp, the heading, the small line, the explanation, one Start here button and three links, and never a question", async () => {
+    cards.rows = ROWS;
+    localStorage.setItem("daybreak-adult-v1", "true");
+    const router = await open("/home");
+    const page = await screen.findByTestId("home-page");
+    const main = page.closest("main") ?? document.body;
+    expect(HOME_ABOUT).toBe("The Gift is a small library of questions about the human experience. It asks you one at a time, then shows what researchers and long held wisdom have found.");
+    expect(Array.from(page.children).map((item) => item.tagName === "DIV" ? "lamp" : item.textContent)).toEqual([
+      "lamp", "The Gift", "Nothing here is graded.", HOME_ABOUT, "Start here", "Ask your ownExploreHow this works",
+    ]);
+    expect(page.querySelector('svg[role="img"]')).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("The Gift");
+    expect(Array.from(main.querySelectorAll("a")).map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
+      ["Start here", "/questions"], ["Ask your own", "/ask"], ["Explore", "/examples"], ["How this works", "/how"],
+    ]);
+    expect(main.querySelector("button")).toBeNull();
+    expect(main.querySelector("textarea")).toBeNull();
+    expect(screen.queryByTestId("path-thread")).toBeNull();
+    expect(main.textContent).not.toContain("Scene 11.");
+    expect(sessionStorage.getItem("gift-path-v1")).toBeNull();
+    expect(cards.rpc).not.toHaveBeenCalled();
+    expect(screen.queryByRole("link", { name: "Replay the welcome" })).toBeNull();
+    expect(await screen.findByTestId("follow-box")).toBeInTheDocument();
     const header = screen.getByRole("banner");
     expect(header.textContent).toBe("Need help now");
     expect(header.querySelector("a")).toBeNull();
-    expect(screen.queryByRole("link", { name: "The Gift home" })).toBeNull();
+    expect(screen.queryByRole("contentinfo")).toBeNull();
+    fireEvent.click(screen.getByRole("link", { name: "Start here" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/questions"));
+  });
+
+  it("sends the lamp on an inner page to the home page", async () => {
+    await open("/how");
+    expect(await screen.findByRole("link", { name: "The Gift home" })).toHaveAttribute("href", "/home");
   });
 
   it("opens About with the long paragraph and its two links", async () => {

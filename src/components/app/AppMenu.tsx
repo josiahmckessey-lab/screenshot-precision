@@ -6,8 +6,8 @@ import { Menu, Phone, X } from "lucide-react";
 import { openCrisisHelp } from "@/components/app/CrisisHelp";
 import { SheetOverlay, SheetPortal } from "@/components/ui/sheet";
 import {
-  CRISIS_TOP_LABEL, HOME_BUTTON_TEXT, HOW_TITLE, PATH_WHY, HOME_DOOR_ASK_TITLE, HOME_LINK_TOPICS, MENU_CLOSE, MENU_ITEM_ABOUT, MENU_ITEM_GUIDE,
-  MENU_ITEM_PRIVACY, MENU_LABEL, PATH_EXPLORE, REFERENCES_FOOTER_LABEL, WELCOME_REPLAY,
+  CRISIS_TOP_LABEL, HOME_BUTTON_TEXT, HOW_TITLE, PATH_WHY, HOME_LINK_TOPICS, MENU_CLOSE, MENU_ITEM_ABOUT, MENU_ITEM_ASK, MENU_ITEM_GUIDE,
+  MENU_ITEM_PRIVACY, MENU_ITEM_QUESTIONS, MENU_LABEL, PATH_EXPLORE, REFERENCES_FOOTER_LABEL, WELCOME_REPLAY,
 } from "@/lib/brand";
 import { clearWelcome } from "@/lib/welcome";
 
@@ -30,8 +30,9 @@ export function AppMenu() {
             <Dialog.Close aria-label={MENU_CLOSE} className={ICON}><X aria-hidden="true" className="size-6" /></Dialog.Close>
           </div>
           <nav aria-label={MENU_LABEL} className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto">
-            <Link to="/" onClick={close} className={ITEM}>{HOME_BUTTON_TEXT}</Link>
-            <Link to="/ask" onClick={close} className={ITEM}>{HOME_DOOR_ASK_TITLE}</Link>
+            <Link to="/home" onClick={close} className={ITEM}>{HOME_BUTTON_TEXT}</Link>
+            <Link to="/questions" onClick={close} className={ITEM}>{MENU_ITEM_QUESTIONS}</Link>
+            <Link to="/ask" onClick={close} className={ITEM}>{MENU_ITEM_ASK}</Link>
             <Link to="/examples" onClick={close} className={ITEM}>{PATH_EXPLORE}</Link>
             <Link to="/how" onClick={close} className={ITEM}>{HOW_TITLE}</Link>
             <Link to="/why" onClick={close} className={ITEM}>{PATH_WHY}</Link>

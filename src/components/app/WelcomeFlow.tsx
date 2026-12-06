@@ -31,7 +31,7 @@ export function WelcomeFlow({ step: asked, adult }: { step: WelcomeStep; adult: 
   if (adult === null && asked !== "welcome") return null;
   const back = WELCOME_BACK[step];
   // Both paths end at the first question card on the home.
-  const begin = <Button asChild variant="calm" size="xl" className={BIG}><Link to="/" onClick={markWelcomeDone}>{WELCOME_BEGIN}</Link></Button>;
+  const begin = <Button asChild variant="calm" size="xl" className={BIG}><Link to="/questions" onClick={markWelcomeDone}>{WELCOME_BEGIN}</Link></Button>;
 
   return <section key={step} data-testid={`welcome-${step}`} className="page-enter flex flex-1 flex-col justify-center gap-8 py-8">
     {back && <Link to="/welcome" search={{ s: back }} className={`${QUIET} self-start`}>{BACK_LABEL}</Link>}
@@ -53,7 +53,7 @@ export function WelcomeFlow({ step: asked, adult }: { step: WelcomeStep; adult: 
     {step === "yes1" && <>
       <Text lines={WELCOME_YES1_TEXT} />
       <Go to="yes2">{WELCOME_YES1_BUTTON}</Go>
-      <Link to="/" onClick={markWelcomeDone} className={`${QUIET} mt-6 self-center text-center`}>{WELCOME_SKIP}</Link>
+      <Link to="/home" onClick={markWelcomeDone} className={`${QUIET} mt-6 self-center text-center`}>{WELCOME_SKIP}</Link>
     </>}
     {step === "yes2" && <><Text title={WELCOME_YES2_TITLE} lines={[WELCOME_YES2_TEXT]} />{begin}</>}
 
@@ -63,7 +63,7 @@ export function WelcomeFlow({ step: asked, adult }: { step: WelcomeStep; adult: 
     </>}
     {step === "no_soft" && <>
       <Text lines={[WELCOME_SOFT_TEXT]} />
-      <Button asChild variant="calm" size="xl" className={BIG}><Link to="/" onClick={markWelcomeDone}>{WELCOME_LOOK_AROUND}</Link></Button>
+      <Button asChild variant="calm" size="xl" className={BIG}><Link to="/home" onClick={markWelcomeDone}>{WELCOME_LOOK_AROUND}</Link></Button>
     </>}
     {step === "no2" && <><Text title={WELCOME_NO2_TITLE} lines={[WELCOME_NO2_TEXT]} />{begin}</>}
   </section>;

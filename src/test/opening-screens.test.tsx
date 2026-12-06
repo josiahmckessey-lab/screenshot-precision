@@ -25,7 +25,7 @@ describe("The top bar", () => {
     const header = screen.getByRole("banner");
     expect(header.textContent).toBe("Need help now");
     const lamp = within(header).getByRole("link", { name: "The Gift home" });
-    expect(lamp).toHaveAttribute("href", "/");
+    expect(lamp).toHaveAttribute("href", "/home");
     expect(lamp.querySelector("svg")).toBeInTheDocument();
     const help = within(header).getByRole("button", { name: "Need help now" });
     const menu = within(header).getByRole("button", { name: "Menu" });
@@ -37,6 +37,7 @@ describe("The top bar", () => {
   });
 
   it("home has neither brand text nor a lamp mark in the top bar, only the help link and the menu", () => {
+    router.pathname = "/home";
     render(<AppShell><p>Page</p></AppShell>);
     const header = screen.getByRole("banner");
     expect(header.textContent).toBe("Need help now");
@@ -44,7 +45,7 @@ describe("The top bar", () => {
     expect(within(header).getByRole("button", { name: "Menu" })).toBeInTheDocument();
   });
 
-  it.each(["/", "/topic/topic-10", "/welcome", "/ask", "/topic/topic-10/more/1"])("%s has Need help now once, in the top bar, and it opens the crisis help", (path) => {
+  it.each(["/home", "/questions", "/topic/topic-10", "/welcome", "/ask", "/topic/topic-10/more/1"])("%s has Need help now once, in the top bar, and it opens the crisis help", (path) => {
     router.pathname = path;
     vi.spyOn(window.history, "pushState").mockImplementation(() => {});
     render(<AppShell hideMenu={path === "/welcome"}><p>Page</p></AppShell>);
@@ -69,7 +70,7 @@ describe("The top bar", () => {
     expect(screen.queryByRole("link", { name: "About" })).toBeNull();
   });
 
-  it.each(["/", "/about", "/topic/topic-10", "/privacy"])("%s has no footer, footer links or care line", (path) => {
+  it.each(["/home", "/questions", "/about", "/topic/topic-10", "/privacy"])("%s has no footer, footer links or care line", (path) => {
     router.pathname = path;
     render(<AppShell><p>Page</p></AppShell>);
     expect(screen.queryByRole("contentinfo")).toBeNull();
@@ -87,7 +88,7 @@ describe("The menu", () => {
     const sheet = openMenu();
     expect(sheet).toHaveAttribute("role", "dialog");
     expect(within(sheet).getAllByRole("link").map((item) => [item.textContent, item.getAttribute("href")])).toEqual([
-      ["Home", "/"], ["Ask a question", "/ask"], ["Explore questions", "/examples"], ["How this works", "/how"], ["Why am I here?", "/why"],
+      ["Home", "/home"], ["The questions", "/questions"], ["Ask a question", "/ask"], ["Explore questions", "/examples"], ["How this works", "/how"], ["Why am I here?", "/why"],
       ["Browse the topics", "/about#topics"],
       ["Sources", "/references"], ["Contact a guide", "/guide"], ["About", "/about"],
       ["Privacy", "/privacy"], ["Replay the welcome", "/welcome?s=welcome"],

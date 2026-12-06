@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Home on its own page: /home with the lamp, heading, explanation, Start here and three quiet links; the question path moved to /questions; "/" only redirects; every Home control opens /home; the old door cards and their wording removed.
+
 - [x] Question path as a conversation: typed thread per card with Yes or No counted as yes or no, payoff and the question underneath, Start over, the shorter three screen opening on both paths, and the How this works page in the menu.
 
 - [x] One menu: three bars button opening a side sheet with every page, a Need help now link in the top bar of every page, and the footer with its links and crisis button removed.

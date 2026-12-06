@@ -28,7 +28,7 @@ function InstallPage() {
             </ol>
           </section>
         ))}
-        <Link to="/" className="inline-flex min-h-12 items-center underline underline-offset-4">{BACK_TO_LIBRARY}</Link>
+        <Link to="/home" className="inline-flex min-h-12 items-center underline underline-offset-4">{BACK_TO_LIBRARY}</Link>
       </article>
     </AppShell>
   );

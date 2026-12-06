@@ -8,7 +8,7 @@ afterEach(cleanup);
 async function open(entries: string[]) {
   const root = createRootRoute({ component: Outlet });
   const page = () => <AppShell><p>Content</p></AppShell>;
-  const routes = ["/", "/ask", "/topic/$slug", "/topic/$slug/more/$position"].map((path) => createRoute({
+  const routes = ["/home", "/ask", "/topic/$slug", "/topic/$slug/more/$position"].map((path) => createRoute({
     getParentRoute: () => root, path, component: page,
     validateSearch: (search: Record<string, unknown>) => search,
   }));
@@ -28,7 +28,7 @@ describe("Shared Back navigation", () => {
   it.each(["/ask", "/topic/topic-09"])("falls back to home on a direct %s arrival", async (path) => {
     const router = await open([path]);
     fireEvent.click(screen.getByRole("link", { name: "Back" }));
-    await waitFor(() => expect(router.state.location.pathname).toBe("/"));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/home"));
     expect(router.history.location.state.__TSR_index).toBe(0);
     expect(screen.queryByRole("link", { name: "Back" })).toBeNull();
   });
