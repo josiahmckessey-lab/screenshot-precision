@@ -58,7 +58,7 @@ describe("Product rules", () => {
       /^(mailto:|tel:)/i.test(v) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
     // These lines were supplied verbatim by the owner, so their own words stand.
     const bad = Object.entries(brand)
-      .filter(([key]) => !key.startsWith("WELCOME_") && key !== "DEEPER_PROMPT" && key !== "HOME_DOOR_WHY_TITLE")
+      .filter(([key]) => !key.startsWith("WELCOME_") && key !== "DEEPER_PROMPT")
       .map(([, value]) => value)
       .filter(
         (v) => typeof v === "string" && !isContact(v) && words.test(v.replace(/\bUS\b/g, "")),

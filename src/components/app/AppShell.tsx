@@ -19,7 +19,7 @@ export function Wordmark({ showLamp = true }: { showLamp?: boolean } = {}) {
 }
 
 // Shared safety help stays at the foot of the content, outside the reading lane.
-export function AppShell({ children, hideBack = false, hideFooter = false, hideHome = false, crisisOnly = false }: { children: ReactNode; hideBack?: boolean; hideFooter?: boolean; hideHome?: boolean; crisisOnly?: boolean }) {
+export function AppShell({ children, hideBack = false, hideFooter = false, hideHome = false, crisisOnly = false, hideFollow = false }: { children: ReactNode; hideBack?: boolean; hideFooter?: boolean; hideHome?: boolean; crisisOnly?: boolean; hideFollow?: boolean }) {
   const pathname = useLocation({ select: (location) => location.pathname });
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-6 pb-[calc(2.5rem+var(--follow-bar,0px))] pt-[max(1.25rem,env(safe-area-inset-top))]">
@@ -55,7 +55,7 @@ export function AppShell({ children, hideBack = false, hideFooter = false, hideH
         </>}
       </footer>
       )}
-      <FollowBox hidden={hideFooter} />
+      <FollowBox hidden={hideFooter || hideFollow} />
     </div>
   );
 }

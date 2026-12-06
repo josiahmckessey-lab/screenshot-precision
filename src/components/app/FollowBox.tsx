@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { sanitizeNote } from "@/lib/acknowledge";
 import type { LensKey } from "@/lib/acknowledge";
-import { FOLLOW_NONE, FOLLOW_OTHER_IDEAS, FOLLOW_PLACEHOLDER, FOLLOW_SEND, QUESTION_CRISIS_TEXT, QUESTION_FINDING, followBanner, followUnderstood, relateHeading } from "@/lib/brand";
+import { FOLLOW_NONE, FOLLOW_OTHER_IDEAS, FOLLOW_PLACEHOLDER, FOLLOW_SEND, QUESTION_CRISIS_TEXT, QUESTION_FINDING, WELCOME_BAR_PLACEHOLDER, followBanner, followUnderstood, relateHeading } from "@/lib/brand";
 import { checkFollowReply, FOLLOW_CHIP_MS, FOLLOW_COLLAPSED_PATHS, FOLLOW_HIDDEN_PATHS, FOLLOW_MAX_CHARS, followLabel, followQuote, ruleIntent, type FollowAction, type FollowReply } from "@/lib/follow-along";
 import { route_follow } from "@/lib/follow-along.functions";
 import { clearFollowChip, getFollowTarget, readFollowChip, setFollowBanner, setFollowChip, takeFollowBanner, type FollowBannerData } from "@/lib/follow-target";
@@ -50,6 +50,7 @@ function FollowBar({ pathname, collapsed }: { pathname: string; collapsed: boole
   const route = useServerFn(route_follow);
   const sort = useServerFn(match_topics);
   const navigate = useNavigate();
+  const hint = pathname === "/welcome" ? WELCOME_BAR_PLACEHOLDER : FOLLOW_PLACEHOLDER;
 
   // The label is kept in memory with its end time, so it carries over to the page a line leads to.
   useEffect(() => { const carried = readFollowChip(); if (carried) setChip(carried.label); }, []);
@@ -185,7 +186,7 @@ function FollowBar({ pathname, collapsed }: { pathname: string; collapsed: boole
         className="follow-chip-fade inline-flex w-fit rounded-full border border-border px-3 py-1 text-sm text-muted-foreground">{chip}</p>}
       <div className="flex items-center gap-2">
         <input ref={input} id={FOLLOW_INPUT_ID} type="text" value={text} maxLength={FOLLOW_MAX_CHARS} enterKeyHint="send" autoComplete="off"
-          autoFocus={collapsed} aria-label={FOLLOW_PLACEHOLDER} placeholder={FOLLOW_PLACEHOLDER}
+          autoFocus={collapsed} aria-label={hint} placeholder={hint}
           onChange={(event) => setText(event.target.value)}
           onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); void send(); } }}
           className="h-11 min-w-0 flex-1 rounded-full border border-input bg-background px-4 text-base placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" />

@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createMemoryHistory, createRouter, Outlet, RouterProvider } from "@tanstack/react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -6,6 +6,7 @@ import { routeTree } from "@/routeTree.gen";
 import { WELCOME_TEXT, WELCOME_TEXT_START, WHY_PARAGRAPHS } from "@/content/about";
 import { WELCOME_QUOTE } from "@/lib/brand";
 import { MIN_WAIT_MS, saveKept } from "@/lib/kept";
+import { WELCOME_DONE_KEY } from "@/lib/welcome";
 import type { ReactNode } from "react";
 
 vi.mock("@/components/app/QuestionBox", () => ({ QuestionBox: () => <div data-testid="question-box" /> }));
@@ -36,9 +37,9 @@ describe("Home and About welcome paragraph", () => {
     expect(flat(main.textContent)).not.toContain(WELCOME_TEXT_START.trim());
     expect(flat(main.textContent)).not.toContain(WELCOME_QUOTE);
     const doors = [
-      ["Would you like to ask a question?", "Put one in your own words.", "/ask"],
-      ["Would you like to explore some questions?", "See what others have wondered.", "/examples"],
-      ["Why am I here?", "A short reason to ask at all.", "/why"],
+      ["Ask a question", "Put one in your own words.", "/ask"],
+      ["Be curious", "Pick one that catches you.", "/examples"],
+      ["Why questions?", "A short reason to ask at all.", "/why"],
     ] as const;
     const links = Array.from(main.querySelectorAll("nav a"));
     expect(links.map((a) => a.getAttribute("href"))).toEqual(doors.map((d) => d[2]));
@@ -54,13 +55,26 @@ describe("Home and About welcome paragraph", () => {
     expect(Array.from(footer.querySelectorAll("a")).map((a) => a.getAttribute("href"))).toEqual(["/about", "/privacy", "/references", "/guide"]);
   });
 
+  it("has a quiet replay link under the doors that clears the welcome key", async () => {
+    localStorage.setItem(WELCOME_DONE_KEY, "done");
+    await open("/");
+    const replay = await screen.findByRole("link", { name: "Replay the welcome" });
+    const nav = replay.closest("main")?.querySelector("nav");
+    expect(nav).toBeTruthy();
+    expect(nav!.contains(replay)).toBe(false);
+    expect(nav!.compareDocumentPosition(replay) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(replay.getAttribute("href")).toContain("/welcome");
+    fireEvent.click(replay);
+    expect(localStorage.getItem(WELCOME_DONE_KEY)).toBeNull();
+  });
+
   it("shows the check back above the doors when a kept item is old enough", async () => {
     kept.load.mockResolvedValue({ try_text: "A stored small thing" });
     saveKept({ slug: "topic-10", title: "A topic", at: Date.now() - MIN_WAIT_MS });
     await open("/");
     const small = await screen.findByText("A stored small thing");
     const invitation = screen.getByText("Nothing here is graded.");
-    const door = screen.getByRole("link", { name: /Would you like to ask a question\?/ });
+    const door = screen.getByRole("link", { name: /Ask a question/ });
     expect(invitation.compareDocumentPosition(small) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(small.compareDocumentPosition(door) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
@@ -68,7 +82,7 @@ describe("Home and About welcome paragraph", () => {
   it("shows no check back on home for a recently kept item", async () => {
     saveKept({ slug: "topic-10", title: "A topic", at: Date.now() });
     await open("/");
-    await screen.findByRole("link", { name: /Why am I here\?/ });
+    await screen.findByRole("link", { name: /Why questions\?/ });
     expect(kept.load).not.toHaveBeenCalled();
   });
 

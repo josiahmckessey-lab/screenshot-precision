@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { AppShell } from "@/components/app/AppShell";
 import { WelcomeFlow } from "@/components/app/WelcomeFlow";
 import { APP_DESCRIPTION, APP_NAME, WELCOME_HEADING_TEXT } from "@/lib/brand";
-import { readAdult, validateWelcomeSearch, WELCOME_EVENT } from "@/lib/welcome";
+import { readAdult, validateWelcomeSearch, WELCOME_BOX_STEPS, WELCOME_EVENT } from "@/lib/welcome";
 
 const PAGE_TITLE = `${WELCOME_HEADING_TEXT.replace(".", "")}, ${APP_NAME}`;
 
@@ -32,5 +32,5 @@ function WelcomePage() {
     window.addEventListener(WELCOME_EVENT, read);
     return () => window.removeEventListener(WELCOME_EVENT, read);
   }, []);
-  return <AppShell hideBack hideHome crisisOnly={adult !== true}><WelcomeFlow step={s} adult={adult} /></AppShell>;
+  return <AppShell hideBack hideHome crisisOnly={adult !== true} hideFollow={WELCOME_BOX_STEPS.includes(s)}><WelcomeFlow step={s} adult={adult} /></AppShell>;
 }

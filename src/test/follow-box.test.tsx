@@ -38,7 +38,7 @@ function show(path: string, children: ReactNode = <p>Page content</p>) {
   return render(<AppShell>{children}</AppShell>);
 }
 async function send(line: string) {
-  const input = screen.getByPlaceholderText("Ask, or say what you are looking for");
+  const input = within(screen.getByTestId("follow-box")).getByRole("textbox");
   fireEvent.change(input, { target: { value: line } });
   await act(async () => { fireEvent.keyDown(input, { key: "Enter" }); });
 }
@@ -348,6 +348,23 @@ describe("The follow along box on the welcome screens", () => {
     expect(screen.queryByTestId("follow-box")).toBeNull();
     act(() => confirmAdult());
     expect(screen.getByTestId("follow-box")).toBeInTheDocument();
+  });
+
+  it("reads Ask a question, or type skip on the welcome steps and keeps the usual hint elsewhere", () => {
+    show("/welcome");
+    expect(screen.getByPlaceholderText("Ask a question, or type skip")).toBeInTheDocument();
+    expect(screen.queryByPlaceholderText("Ask, or say what you are looking for")).toBeNull();
+    cleanup();
+    show("/about");
+    expect(screen.getByPlaceholderText("Ask, or say what you are looking for")).toBeInTheDocument();
+  });
+
+  it("leaves the fixed bar out where the page holds its own question box", () => {
+    mocks.pathname = "/welcome";
+    render(<AppShell hideFollow><p>Last step</p></AppShell>);
+    expect(screen.queryByTestId("follow-box")).toBeNull();
+    expect(screen.queryByTestId("follow-collapsed")).toBeNull();
+    expect(screen.getByRole("button", { name: "Crisis help" })).toBeInTheDocument();
   });
 
   it.each(["skip", "Skip this."])("goes to the home for %s, marks the welcome as seen and makes no call", async (line) => {

@@ -1,20 +1,20 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 
+import { QuestionBox } from "@/components/app/QuestionBox";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import {
   BACK_LABEL, WELCOME_AGE_LINE, WELCOME_BE_CURIOUS, WELCOME_ENTER, WELCOME_HEADING_TEXT, WELCOME_INVITE_QUESTION, WELCOME_INVITE_TEXT,
   WELCOME_LOOK_AROUND, WELCOME_LOOK_FIRST, WELCOME_NEXT, WELCOME_NO, WELCOME_NO1_TEXT, WELCOME_NO2_TEXT, WELCOME_NO2_TITLE, WELCOME_NO3_TEXT,
-  WELCOME_NO3_TITLE, WELCOME_NO4_TEXT, WELCOME_NO4_TITLE, WELCOME_NOT_YET, WELCOME_SKIP, WELCOME_SOFT_TEXT, WELCOME_TYPE_BELOW, WELCOME_YES,
-  WELCOME_YES1_BUTTON, WELCOME_YES1_TEXT, WELCOME_YES2_TEXT, WELCOME_YES2_TITLE, WELCOME_YES3_TEXT, WELCOME_YES3_TITLE, WELCOME_YES4_TEXT, WELCOME_YES4_TITLE,
+  WELCOME_NO3_TITLE, WELCOME_NO4_OWN, WELCOME_NO4_TEXT, WELCOME_NO4_TITLE, WELCOME_NOT_YET, WELCOME_SKIP, WELCOME_SOFT_TEXT, WELCOME_YES,
+  WELCOME_YES1_BUTTON, WELCOME_YES1_TEXT, WELCOME_YES2_TEXT, WELCOME_YES2_TITLE, WELCOME_YES3_TEXT, WELCOME_YES3_TITLE, WELCOME_YES4_HELP, WELCOME_YES4_TEXT, WELCOME_YES4_TITLE,
 } from "@/lib/brand";
-import { confirmAdult, FOLLOW_INPUT_ID, markWelcomeDone, WELCOME_BACK, type WelcomeStep } from "@/lib/welcome";
+import { confirmAdult, markWelcomeDone, WELCOME_BACK, type WelcomeStep } from "@/lib/welcome";
 
 type Opener = { slug: string; line: string };
 const QUIET = "inline-flex min-h-11 items-center text-left text-base text-muted-foreground underline underline-offset-4";
 const BIG = "h-auto min-h-14 w-full whitespace-normal px-6 py-3 text-lg";
-const focusBox = () => document.getElementById(FOLLOW_INPUT_ID)?.focus({ preventScroll: true });
 
 function Go({ to, children, variant = "calm" }: { to: WelcomeStep; children: ReactNode; variant?: "calm" | "outline" }) {
   return <Button asChild variant={variant} size="xl" className={BIG}><Link to="/welcome" search={{ s: to }}>{children}</Link></Button>;
@@ -34,7 +34,6 @@ export function WelcomeFlow({ step: asked, adult }: { step: WelcomeStep; adult: 
   const step: WelcomeStep = adult ? asked : "welcome";
   const [openers, setOpeners] = useState<Opener[]>([]);
 
-  useEffect(() => { if (step === "yes4") focusBox(); }, [step]);
   useEffect(() => {
     if (step !== "no4") return;
     let live = true;
@@ -74,7 +73,14 @@ export function WelcomeFlow({ step: asked, adult }: { step: WelcomeStep; adult: 
     </>}
     {step === "yes2" && <><Text title={WELCOME_YES2_TITLE} lines={[WELCOME_YES2_TEXT]} /><Go to="yes3">{WELCOME_NEXT}</Go></>}
     {step === "yes3" && <><Text title={WELCOME_YES3_TITLE} lines={[WELCOME_YES3_TEXT]} /><Go to="yes4">{WELCOME_NEXT}</Go></>}
-    {step === "yes4" && <><Text title={WELCOME_YES4_TITLE} lines={[WELCOME_YES4_TEXT]} />{explore}</>}
+    {step === "yes4" && <>
+      <div className="space-y-5">
+        <Text title={WELCOME_YES4_TITLE} lines={[WELCOME_YES4_TEXT]} />
+        <p data-testid="welcome-help" className="text-lg leading-relaxed text-muted-foreground">{WELCOME_YES4_HELP}</p>
+      </div>
+      <QuestionBox variant="ask" />
+      {explore}
+    </>}
 
     {step === "no1" && <>
       <Text lines={WELCOME_NO1_TEXT} />
@@ -94,10 +100,9 @@ export function WelcomeFlow({ step: asked, adult }: { step: WelcomeStep; adult: 
             className="block rounded-2xl border border-border bg-card p-4 text-lg leading-relaxed text-card-foreground">{opener.line}</Link>
         </li>)}
       </ul>}
-      <div className="flex flex-col items-start">
-        <button type="button" onClick={focusBox} className={QUIET}>{WELCOME_TYPE_BELOW}</button>
-        {explore}
-      </div>
+      <h2 className="font-display text-2xl leading-snug">{WELCOME_NO4_OWN}</h2>
+      <QuestionBox variant="ask" />
+      {explore}
     </>}
   </section>;
 }

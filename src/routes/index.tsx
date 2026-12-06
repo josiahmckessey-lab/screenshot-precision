@@ -4,7 +4,8 @@ import { AppShell } from "@/components/app/AppShell";
 import { KeptCheckBack } from "@/components/app/KeptCheckBack";
 import { LampIllustration } from "@/components/app/LampIllustration";
 import { ArrowRight } from "lucide-react";
-import { APP_DESCRIPTION, APP_PREVIEW_TITLE, HOME_DOOR_ASK_LINE, HOME_DOOR_ASK_TITLE, HOME_DOOR_EXPLORE_LINE, HOME_DOOR_EXPLORE_TITLE, HOME_DOOR_WHY_LINE, HOME_DOOR_WHY_TITLE } from "@/lib/brand";
+import { APP_DESCRIPTION, APP_PREVIEW_TITLE, HOME_DOOR_ASK_LINE, HOME_DOOR_ASK_TITLE, HOME_DOOR_EXPLORE_LINE, HOME_DOOR_EXPLORE_TITLE, HOME_DOOR_WHY_LINE, HOME_DOOR_WHY_TITLE, WELCOME_REPLAY } from "@/lib/brand";
+import { clearWelcome } from "@/lib/welcome";
 import { WELCOME_HEADING, WELCOME_INVITATION } from "@/content/about";
 
 export const Route = createFileRoute("/")({
@@ -47,6 +48,7 @@ function Home() {
             </Link>
           ))}
         </nav>
+        <Link to="/welcome" search={{ s: "welcome" }} onClick={clearWelcome} className="inline-flex min-h-12 items-center self-center text-sm text-muted-foreground underline underline-offset-4">{WELCOME_REPLAY}</Link>
       </section>
     </AppShell>
   );

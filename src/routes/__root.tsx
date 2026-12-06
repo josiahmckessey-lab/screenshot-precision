@@ -16,7 +16,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { AppShell } from "@/components/app/AppShell";
 import { InstallHintProvider } from "@/components/app/InstallHint";
-import { markWelcomeDone, needsWelcome, readAdult, welcomeDone, WELCOME_EVENT } from "@/lib/welcome";
+import { markWelcomeDone, needsWelcome, pastWelcome, readAdult, welcomeDone, WELCOME_EVENT } from "@/lib/welcome";
 import { APP_DESCRIPTION, APP_NAME, APP_PREVIEW_TITLE } from "@/lib/brand";
 
 function NotFoundComponent() {
@@ -142,9 +142,14 @@ function RootComponent() {
     if (adult === null) return;
     const from = previous.current;
     previous.current = pathname;
-    // Leaving the welcome flow for any page counts as having seen it.
-    if (adult && !done && from === "/welcome" && pathname !== "/welcome") { markWelcomeDone(); return; }
-    if (needsWelcome(pathname, adult, done)) void router.navigate({ to: "/welcome", search: { s: "welcome" }, replace: true });
+    // Being on any page past the opening, or leaving the welcome flow, counts as having seen it.
+    // Checked once per page, so a replay link that clears the key is not undone before it leaves.
+    if (adult && !welcomeDone() && (pastWelcome(pathname, adult) || (from === "/welcome" && pathname !== "/welcome"))) markWelcomeDone();
+  }, [pathname, adult]);
+  useEffect(() => {
+    if (adult === null) return;
+    // The key is read again here so a mark made a moment ago is not missed.
+    if (needsWelcome(pathname, adult, done || welcomeDone())) void router.navigate({ to: "/welcome", search: { s: "welcome" }, replace: true });
   }, [pathname, adult, done, router]);
   // The safety page and the welcome flow are always reachable.
   const open = pathname === "/safety" || pathname === "/welcome" || (adult === true && !needsWelcome(pathname, adult, done));

@@ -7,13 +7,14 @@ vi.mock("@tanstack/react-router", () => ({
   Link: ({ to, search, params, children, ...props }: { to: string; search?: { s?: string }; params?: { slug?: string }; children: ReactNode }) =>
     <a href={`${to.replace("$slug", params?.slug ?? "")}${search?.s ? `?s=${search.s}` : ""}`} {...props}>{children}</a>,
 }));
+vi.mock("@/components/app/QuestionBox", () => ({ QuestionBox: ({ variant }: { variant?: string }) => <div data-testid="question-box" data-variant={variant} /> }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: mocks.from } }));
 
 import { WelcomeFlow } from "@/components/app/WelcomeFlow";
-import { AGE_ACCEPTED_KEY, WELCOME_AGE_LINE, WELCOME_REPLAY, WELCOME_SKIP } from "@/lib/brand";
+import { AGE_ACCEPTED_KEY, WELCOME_AGE_LINE, WELCOME_REPLAY, WELCOME_SKIP, WELCOME_YES4_HELP, WELCOME_YES4_TEXT } from "@/lib/brand";
 import {
-  clearWelcome, FOLLOW_INPUT_ID, needsWelcome, readAdult, resetWelcomeMemory, validateWelcomeSearch, welcomeCommand, welcomeDone,
-  WELCOME_BACK, WELCOME_DONE_KEY, WELCOME_STEPS, type WelcomeStep,
+  clearWelcome, markWelcomeDone, needsWelcome, pastWelcome, readAdult, resetWelcomeMemory, validateWelcomeSearch, welcomeCommand, welcomeDone,
+  WELCOME_BACK, WELCOME_BOX_STEPS, WELCOME_DONE_KEY, WELCOME_STEPS, type WelcomeStep,
 } from "@/lib/welcome";
 
 const link = (name: string) => screen.getByRole("link", { name });
@@ -71,10 +72,27 @@ describe("The welcome flow", () => {
     expect(screen.queryByRole("link", { name: "Next" })).toBeNull();
   });
 
-  it("puts focus in the follow box on the last yes step", () => {
-    const { unmount } = render(<><input id={FOLLOW_INPUT_ID} aria-label="box" /><WelcomeFlow step="yes4" adult /></>);
-    expect(document.activeElement).toBe(screen.getByLabelText("box"));
-    unmount();
+  it("shows the help line and the question box in the page on the last yes step, with no focus taken", () => {
+    expect(WELCOME_YES4_TEXT).toBe("What is one thing you have been wondering about lately? It can be big or small.");
+    show("yes4");
+    const text = screen.getByText(WELCOME_YES4_TEXT);
+    const help = screen.getByText(WELCOME_YES4_HELP);
+    const box = screen.getByTestId("question-box");
+    expect(help.textContent).toBe("You can ask about anything people live through: habits, feelings, relationships, change, meaning, faith. If you do not know where to start, finish a sentence or tap one of these.");
+    expect(box).toHaveAttribute("data-variant", "ask");
+    expect(text.compareDocumentPosition(help) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(help.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(box.compareDocumentPosition(link("Or look around first")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it("keeps the question box in the page to the two last steps", () => {
+    expect(WELCOME_BOX_STEPS).toEqual(["yes4", "no4"]);
+    for (const step of WELCOME_STEPS) {
+      show(step);
+      expect(screen.queryAllByTestId("question-box")).toHaveLength(WELCOME_BOX_STEPS.includes(step) ? 1 : 0);
+      cleanup();
+    }
   });
 
   it("goes through the no steps in order and ends on the picture openers", async () => {
@@ -96,7 +114,14 @@ describe("The welcome flow", () => {
     await waitFor(() => expect(screen.getAllByTestId("welcome-opener")).toHaveLength(4));
     expect(screen.getAllByTestId("welcome-opener").map((item) => item.getAttribute("href"))).toEqual(["/topic/topic-01", "/topic/topic-03", "/topic/topic-05", "/topic/topic-06"]);
     expect(link("Or look around first")).toHaveAttribute("href", "/examples");
-    expect(screen.getByRole("button", { name: "Or type what you are wondering in the box below." })).toBeInTheDocument();
+    const openers = screen.getAllByTestId("welcome-opener");
+    const own = screen.getByRole("heading", { name: "Or put your own in words" });
+    const box = screen.getByTestId("question-box");
+    expect(box).toHaveAttribute("data-variant", "ask");
+    expect(openers[3]!.compareDocumentPosition(own) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(own.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(box.compareDocumentPosition(link("Or look around first")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /box below/ })).toBeNull();
   });
 
   it("reaches the home from Not yet and remembers the welcome was seen", () => {
@@ -150,6 +175,21 @@ describe("Remembering the welcome", () => {
     expect(needsWelcome("/about", true, false)).toBe(false);
     expect(needsWelcome("/safety", false, false)).toBe(false);
     expect(needsWelcome("/welcome", false, false)).toBe(false);
+  });
+
+  it.each([["a typed question", "/ideas"], ["a typed question that fits one topic", "/topic/topic-04"], ["a picture opener", "/topic/topic-01"], ["the explore link", "/examples"]])(
+    "Home goes to the home, not the welcome, after leaving by %s", (_name, path) => {
+      expect(needsWelcome("/", true, welcomeDone())).toBe(true);
+      // The root route marks the welcome as seen on any such page.
+      expect(pastWelcome(path, true)).toBe(true);
+      markWelcomeDone();
+      expect(needsWelcome("/", true, welcomeDone())).toBe(false);
+    });
+
+  it("does not count the home, the welcome or the safety page as past the welcome, or any page before the 18 or older answer", () => {
+    for (const path of ["/", "/welcome", "/safety"]) expect(pastWelcome(path, true)).toBe(false);
+    expect(pastWelcome("/examples", false)).toBe(false);
+    expect(needsWelcome("/", true, false)).toBe(true);
   });
 
   it("clears the key for the replay link", () => {

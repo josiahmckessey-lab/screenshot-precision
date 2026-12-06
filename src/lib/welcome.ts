@@ -54,6 +54,14 @@ export function needsWelcome(pathname: string, adult: boolean, done: boolean): b
   return !adult || (pathname === "/" && !done);
 }
 
+/** True on any page past the opening. Being there means the welcome was seen, so Home never leads back to it. */
+export function pastWelcome(pathname: string, adult: boolean): boolean {
+  return adult && pathname !== "/" && pathname !== "/welcome" && pathname !== "/safety";
+}
+
+/** The last step of each path holds its own question box in the page, so the fixed bar is left out there. */
+export const WELCOME_BOX_STEPS: readonly WelcomeStep[] = ["yes4", "no4"];
+
 /** Typed commands that work on the welcome screens only. */
 export function welcomeCommand(line: string): "home" | "sources" | null {
   const words = line.toLowerCase().replace(/[^a-z\s]/g, " ").trim().replace(/\s+/g, " ");
